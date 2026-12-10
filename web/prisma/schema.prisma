@@ -220,6 +220,8 @@ model Reservation {
   customerName  String
   customerPhone String
   customerId    String?
+  // Token al azar para el link de la reserva del cliente (sin cuenta).
+  publicToken   String       @unique
   people        Int
   date          DateTime
   notes         String?

@@ -1,4 +1,5 @@
 // Día a día del local (bloque 3): mover pedidos y reservas, cargar reservas a mano y la caja.
+import { randomBytes } from "node:crypto";
 import { z } from "zod";
 import { db } from "./db";
 import { PASOS_PEDIDO, PASOS_RESERVA, ESTADO_PEDIDO, ESTADO_RESERVA, puedePasar } from "./estados";
@@ -100,7 +101,9 @@ export async function cargarReservaManual(actorId: string, restaurantId: string,
   if (!p.success) return err(p.error.issues[0].message);
   const { tableId, notes, ...d } = p.data;
   if (tableId && !(await db.diningTable.findFirst({ where: { id: tableId, restaurantId } }))) return err("Esa mesa no es de tu local.");
-  const r = await db.reservation.create({ data: { ...d, notes: notes || null, restaurantId, status: "CONFIRMED", deposit: 0, tableId: tableId || null } });
+  const r = await db.reservation.create({
+    data: { ...d, notes: notes || null, restaurantId, status: "CONFIRMED", deposit: 0, tableId: tableId || null, publicToken: randomBytes(18).toString("base64url") },
+  });
   await registrarCambio("reservation", r.id, null, "CONFIRMED", actorId, "Cargada a mano");
   return { ok: "Reserva cargada.", id: r.id };
 }
