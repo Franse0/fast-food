@@ -10,7 +10,7 @@ Entre corchetes, los otros bloques que comparten la función.
 |---|--------|--------|-------------------------|
 | 1 | Alta del local | En curso | Registro del local (cuenta y datos) [7] · Carga de carta y precios · Carga de mesas [4] · Beneficios para socios [5] · Seña sí/no y monto [4] · Conectar cuenta de cobro [7] · Publicar el local (visible en la app) [3, 4, 5] |
 | 2 | Día a día del local | En curso | Panel de pedidos: ver los entrantes [3] · Pasar pedido a En preparación y a Listo [3, 6] · Rechazar pedido y devolver el pago [3, 6, 7] · Panel de pagos: cobros recibidos por pedido, seña y suscripción [7] · Panel de reservas: ver las del día [4] · Confirmar o rechazar reserva [4, 6] · Marcar llegó / no vino [4, 6] · Aviso al cliente en cada cambio [7] |
-| 3 | Pedido para retirar | Pendiente | — |
+| 3 | Pedido para retirar | En curso | Lista de locales publicados [1, 4, 5] · Ver carta y precios de un local [1] · Armar el pedido (carrito) · Pagar el pedido [7] · Reintentar si el pago falla [7] · Seguir el estado del pedido [6] · Aviso de pedido listo [2, 7] · Devolución si el local rechaza [2, 7] · Marcar retirado [2, 6] |
 | 4 | Reserva | Pendiente | — |
 | 5 | Hacerse socio | Pendiente | — |
 | 6 | Estados del pedido y de la reserva | Pendiente | — |
@@ -140,6 +140,53 @@ Una función por línea. Entre corchetes, los otros bloques que la comparten.
 
 - Ver qué hizo cada empleado (quién aceptó, rechazó, marcó) [7]
 
+### Bloque 3 · Pedido para retirar
+
+**Descubrir locales**
+
+- Listado de locales publicados [1]
+- Buscar por nombre y filtrar por tipo de cocina, etiquetas y abierto ahora [1]
+- Ordenar por cercanía (ubicación del cliente) [1]
+- Ver ficha del local: datos, horarios, ubicación, si acepta pedidos [1]
+
+**Carta**
+
+- Ver carta por categorías con fotos y precios [1]
+- Ver detalle del producto con opciones y extras [1]
+- Productos sin stock visibles pero no pedibles [1, 2]
+- Precio especial para socios si aplica [5]
+
+**Armar el pedido**
+
+- Agregar al carrito con opciones, extras y nota
+- Editar cantidades y quitar productos
+- Carrito de un solo local a la vez
+- Elegir horario de retiro: lo antes posible o más tarde [1]
+- Validar que el local está abierto y recibiendo pedidos [1, 2]
+- Aplicar beneficio de socio o cupón [5]
+- Ver total con detalle
+
+**Datos y pago**
+
+- Pedir como invitado o con cuenta (según P1) [7]
+- Nombre y teléfono para el retiro [7]
+- Pagar con medio online [7]
+- Reintentar si el pago falla, sin duplicar el pedido [7]
+- Comprobante del pedido con número [7]
+
+**Seguimiento**
+
+- Pantalla de estado del pedido en tiempo real [6]
+- Aviso cuando el local acepta, cuando está listo o si rechaza [2, 6, 7]
+- Ver devolución en caso de rechazo [7]
+- Código o número para mostrar al retirar [2]
+
+**Después**
+
+- Historial de pedidos del cliente [7]
+- Repetir un pedido anterior
+- Calificar el pedido (opcional, a definir)
+
 ## Preguntas abiertas
 
 | # | Pregunta | Bloque | Respuesta |
@@ -162,3 +209,4 @@ Una función por línea. Entre corchetes, los otros bloques que la comparten.
 - 2026-12-10 · Bloque 0: PR de prueba para la tarea programada.
 - 2026-12-10 · Bloque 1 (Alta del local) en curso: funciones identificadas. Pregunta abierta: P6.
 - 2026-12-10 · Bloque 2 (Día a día del local) en curso: funciones identificadas. Preguntas abiertas: P7.
+- 2026-12-10 · Bloque 3 (Pedido para retirar) en curso: funciones identificadas. Preguntas abiertas: P1.
