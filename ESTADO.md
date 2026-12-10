@@ -9,7 +9,7 @@ Entre corchetes, los otros bloques que comparten la función.
 | # | Bloque | Estado | Funciones identificadas |
 |---|--------|--------|-------------------------|
 | 1 | Alta del local | En curso | Registro del local (cuenta y datos) [7] · Carga de carta y precios · Carga de mesas [4] · Beneficios para socios [5] · Seña sí/no y monto [4] · Conectar cuenta de cobro [7] · Publicar el local (visible en la app) [3, 4, 5] |
-| 2 | Día a día del local | Pendiente | — |
+| 2 | Día a día del local | En curso | Panel de pedidos: ver los entrantes [3] · Pasar pedido a En preparación y a Listo [3, 6] · Rechazar pedido y devolver el pago [3, 6, 7] · Panel de pagos: cobros recibidos por pedido, seña y suscripción [7] · Panel de reservas: ver las del día [4] · Confirmar o rechazar reserva [4, 6] · Marcar llegó / no vino [4, 6] · Aviso al cliente en cada cambio [7] |
 | 3 | Pedido para retirar | Pendiente | — |
 | 4 | Reserva | Pendiente | — |
 | 5 | Hacerse socio | Pendiente | — |
@@ -47,3 +47,4 @@ Entre corchetes, los otros bloques que comparten la función.
 - 2026-12-10 · Bloques identificados a partir del diagrama.
 - 2026-12-10 · Bloque 0: PR de prueba para la tarea programada.
 - 2026-12-10 · Bloque 1 (Alta del local) en curso: funciones identificadas. Pregunta abierta: P6.
+- 2026-12-10 · Bloque 2 (Día a día del local) en curso: funciones identificadas. Preguntas abiertas: P7.
