@@ -140,6 +140,53 @@ Una función por línea. Entre corchetes, los otros bloques que la comparten.
 
 - Ver qué hizo cada empleado (quién aceptó, rechazó, marcó) [7]
 
+### Bloque 3 · Pedido para retirar
+
+**Descubrir locales**
+
+- Listado de locales publicados [1]
+- Buscar por nombre y filtrar por tipo de cocina, etiquetas y abierto ahora [1]
+- Ordenar por cercanía (ubicación del cliente) [1]
+- Ver ficha del local: datos, horarios, ubicación, si acepta pedidos [1]
+
+**Carta**
+
+- Ver carta por categorías con fotos y precios [1]
+- Ver detalle del producto con opciones y extras [1]
+- Productos sin stock visibles pero no pedibles [1, 2]
+- Precio especial para socios si aplica [5]
+
+**Armar el pedido**
+
+- Agregar al carrito con opciones, extras y nota
+- Editar cantidades y quitar productos
+- Carrito de un solo local a la vez
+- Elegir horario de retiro: lo antes posible o más tarde [1]
+- Validar que el local está abierto y recibiendo pedidos [1, 2]
+- Aplicar beneficio de socio o cupón [5]
+- Ver total con detalle
+
+**Datos y pago**
+
+- Pedir como invitado o con cuenta (según P1) [7]
+- Nombre y teléfono para el retiro [7]
+- Pagar con medio online [7]
+- Reintentar si el pago falla, sin duplicar el pedido [7]
+- Comprobante del pedido con número [7]
+
+**Seguimiento**
+
+- Pantalla de estado del pedido en tiempo real [6]
+- Aviso cuando el local acepta, cuando está listo o si rechaza [2, 6, 7]
+- Ver devolución en caso de rechazo [7]
+- Código o número para mostrar al retirar [2]
+
+**Después**
+
+- Historial de pedidos del cliente [7]
+- Repetir un pedido anterior
+- Calificar el pedido (opcional, a definir)
+
 ## Preguntas abiertas
 
 | # | Pregunta | Bloque | Respuesta |
