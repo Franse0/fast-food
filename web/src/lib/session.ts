@@ -61,7 +61,7 @@ export type RolLocal = "OWNER" | "MANAGER" | "KITCHEN" | "CASHIER";
 
 // Corta si quien llama no es dueño o empleado de un local. Devuelve el local y su rol.
 // gestion = true: solo dueño o encargado (configurar el local).
-export async function requireLocal({ gestion = true }: { gestion?: boolean } = {}) {
+export async function requireLocal({ gestion = true, roles }: { gestion?: boolean; roles?: RolLocal[] } = {}) {
   const user = await getCurrentUser();
   if (!user) redirect("/ingresar");
   if (user.mustChangePassword) redirect("/clave");
@@ -78,6 +78,10 @@ export async function requireLocal({ gestion = true }: { gestion?: boolean } = {
     redirect(inicioDe(user));
   }
   if (!restaurant) redirect("/");
-  if (gestion && rol !== "OWNER" && rol !== "MANAGER") redirect("/local");
+  if (roles) {
+    if (!roles.includes(rol)) redirect(rol === "KITCHEN" || rol === "CASHIER" ? "/local/pedidos" : "/local");
+  } else if (gestion && rol !== "OWNER" && rol !== "MANAGER") {
+    redirect("/local/pedidos");
+  }
   return { user, restaurant, rol };
 }

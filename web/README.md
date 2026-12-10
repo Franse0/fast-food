@@ -37,4 +37,9 @@ Pruebas: `npm test` (usan su propia base, `prisma/test.db`). Las reglas del pane
 - `/clave`: quien entra con clave temporal elige la suya.
 - `/local`: el dueño (o encargado) arma su local: datos y horarios, carta con stock y aumento en lote, mesas y seña, club de socios, cuenta de cobro (Mercado Pago o transferencia) y equipo (encargado, cocina, caja). Se publica solo cuando tiene datos, carta, horarios y cobro.
 
+- `/local/pedidos`: pedidos que entran (se refresca solo y suena), aceptar, listo, retirado, rechazar con motivo (devuelve el pago), ajustar tiempo e historial.
+- `/local/reservas`: agenda por día, confirmar con mesa, rechazar, llegó / no vino, cancelar desde el local (devuelve la seña) y cargar a mano.
+- `/local/caja`: lo cobrado en el día por Mercado Pago y transferencia, devoluciones, comisión y movimientos en CSV.
+- Cocina ve solo pedidos; caja ve pedidos, reservas y caja.
+
 Jerarquía: administrador → locales (un dueño por local, por ahora) → clientes de cada local.

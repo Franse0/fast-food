@@ -80,6 +80,9 @@ model Restaurant {
   products   Product[]
   tables     DiningTable[]
   benefits   Benefit[]
+  orders       Order[]
+  reservations Reservation[]
+  payments     Payment[]
 
   @@index([ownerId])
 }
@@ -132,6 +135,7 @@ model DiningTable {
   seats        Int
   sector       String?
   restaurant   Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  reservations Reservation[]
 
   @@index([restaurantId])
 }
@@ -173,4 +177,89 @@ model ActivityLog {
   actor     User?    @relation(fields: [actorId], references: [id], onDelete: SetNull)
 
   @@index([createdAt])
+}
+
+// Pedido para retirar. Estados en src/lib/estados.ts.
+model Order {
+  id            String      @id @default(cuid())
+  restaurantId  String
+  number        Int // correlativo por local
+  customerName  String
+  customerPhone String
+  customerId    String?
+  notes         String?
+  status        String      @default("PENDING_PAYMENT")
+  rejectReason  String?
+  total         Int
+  prepMinutes   Int
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+  restaurant    Restaurant  @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  items         OrderItem[]
+
+  @@unique([restaurantId, number])
+  @@index([restaurantId, createdAt])
+}
+
+model OrderItem {
+  id        String  @id @default(cuid())
+  orderId   String
+  productId String?
+  name      String
+  price     Int
+  qty       Int
+  notes     String?
+  order     Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+}
+
+model Reservation {
+  id            String       @id @default(cuid())
+  restaurantId  String
+  customerName  String
+  customerPhone String
+  customerId    String?
+  people        Int
+  date          DateTime
+  notes         String?
+  status        String       @default("PENDING")
+  tableId       String?
+  deposit       Int          @default(0)
+  rejectReason  String?
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+  restaurant    Restaurant   @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  table         DiningTable? @relation(fields: [tableId], references: [id], onDelete: SetNull)
+
+  @@index([restaurantId, date])
+}
+
+// Historial de cada cambio de estado: qué, cuándo y quién.
+model StatusChange {
+  id        String   @id @default(cuid())
+  entity    String // order | reservation
+  entityId  String
+  from      String?
+  to        String
+  actorId   String?
+  detail    String?
+  createdAt DateTime @default(now())
+
+  @@index([entity, entityId])
+}
+
+// Plata que entra al local: pedido, seña o suscripción. La pasarela real llega con el bloque 8.
+model Payment {
+  id           String     @id @default(cuid())
+  restaurantId String
+  kind         String // ORDER | DEPOSIT | SUBSCRIPTION
+  refId        String
+  amount       Int
+  method       String // MP | TRANSFER
+  status       String     @default("APPROVED") // APPROVED | REFUNDED
+  createdAt    DateTime   @default(now())
+  refundedAt   DateTime?
+  restaurant   Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+
+  @@index([restaurantId, createdAt])
+  @@index([refId])
 }
