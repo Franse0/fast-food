@@ -14,7 +14,7 @@ Entre corchetes, los otros bloques que comparten la función.
 | 4 | Reserva | En curso | Elegir local [1, 3, 5] · Elegir día, hora y cantidad de personas · Ver disponibilidad según mesas cargadas [1] · Sugerir otros horarios si no hay mesa · Pagar seña si el local la pide [1, 7] · Confirmación o rechazo del local con aviso [2, 7] · Devolución de seña si rechaza [2, 7] · Cancelar la reserva [6] · Llegó / no vino [2, 6] |
 | 5 | Hacerse socio | En curso | Elegir local [1, 3, 4] · Ver beneficios del local [1] · Crear usuario o iniciar sesión [7] · Suscribirse [7] · Usar beneficios en el local · Comprobar que alguien es socio · Lista de socios para el local [2] |
 | 6 | Estados del pedido y de la reserva | En curso | Estados del pedido: Pagado → En preparación → Listo → Retirado, o Rechazado [2, 3] · Estados de la reserva: Pendiente → Confirmada → Llegó / No vino, o Rechazada / Cancelada [2, 4] · Quién puede mover cada estado (cliente o local) · Aviso al cliente en cada cambio [7] · Devolución de dinero al pasar a Rechazado o Rechazada [7] · Historial de cambios con fecha y hora |
-| 7 | Piezas compartidas (pagos, avisos, usuarios) | Pendiente | — |
+| 7 | Piezas compartidas (pagos, avisos, usuarios) | En curso | Pagos: cobrar pedido, seña y suscripción [3, 4, 5] · Devoluciones [2, 3, 4] · Cuenta de cobro del local [1] · Liquidación al local [2] · Avisos al cliente: pedido listo, reserva confirmada o rechazada [2, 3, 4, 6] · Usuarios cliente: alta e inicio de sesión [3, 5] · Usuarios local y permisos [1, 2] |
 
 ## Qué dice el diagrama de cada bloque
 
@@ -291,6 +291,45 @@ Una función por línea. Entre corchetes, los otros bloques que la comparten.
 - Rechazo y cancelación disparan la devolución según política [7]
 - Estado visible igual para cliente y local, en tiempo real [2, 3, 4]
 
+### Bloque 7 · Piezas compartidas (pagos, avisos, usuarios)
+
+**Usuarios**
+
+- Registro de cliente con email o Google [3, 4, 5]
+- Compra como invitado si se decide (P1) [3]
+- Inicio de sesión, cierre y recuperar contraseña [1, 3, 4, 5]
+- Perfil del cliente: nombre, teléfono, medios de pago guardados [3, 4, 5]
+- Usuarios del local con roles y permisos [1, 2]
+- Administrador de la plataforma (revisar locales, soporte) [1]
+- Borrar cuenta y datos personales
+
+**Pagos**
+
+- Integración con pasarela (ej. Mercado Pago) [1]
+- Cobro de pedido [3]
+- Cobro de seña [4]
+- Cobro de suscripción recurrente [5]
+- Devolución total o parcial [2, 3, 4]
+- Comisión de la plataforma por operación (a definir)
+- Liquidación al local: cuándo y cómo (P7) [2]
+- Registro de todos los movimientos [2]
+- Webhooks de confirmación de pago y manejo de pagos duplicados
+
+**Avisos**
+
+- Canal: email, push o WhatsApp (a definir)
+- Pedido aceptado, listo o rechazado [3, 6]
+- Reserva confirmada, rechazada, recordatorio y cancelada [4, 6]
+- Suscripción: bienvenida, pago fallido, vencimiento [5]
+- Aviso al local de pedido o reserva nueva [2]
+- Plantillas de mensajes editables
+
+**Comunes**
+
+- Términos y condiciones y política de privacidad
+- Zona horaria y moneda (ARS)
+- Registro de actividad para soporte
+
 ## Preguntas abiertas
 
 | # | Pregunta | Bloque | Respuesta |
@@ -317,3 +356,4 @@ Una función por línea. Entre corchetes, los otros bloques que la comparten.
 - 2026-12-10 · Bloque 4 (Reserva) en curso: funciones identificadas. Preguntas abiertas: P2, P3.
 - 2026-12-10 · Bloque 5 (Hacerse socio) en curso: funciones identificadas. Preguntas abiertas: P4, P5.
 - 2026-12-10 · Bloque 6 (Estados del pedido y de la reserva) en curso: funciones identificadas. Preguntas abiertas: P2, P3.
+- 2026-12-10 · Bloque 7 (Piezas compartidas (pagos, avisos, usuarios)) en curso: funciones identificadas. Preguntas abiertas: P1, P4, P7.
