@@ -18,7 +18,7 @@ async function pedidoPagado(restaurantId: string, total = 5000, number = 1) {
 
 async function reserva(restaurantId: string, status = "PENDING", deposit = 0) {
   const r = await db.reservation.create({
-    data: { restaurantId, customerName: "Lu", customerPhone: "298", people: 4, date: new Date(Date.now() + 86_400_000), status, deposit },
+    data: { restaurantId, publicToken: `r-${Math.random()}`, customerName: "Lu", customerPhone: "298", people: 4, date: new Date(Date.now() + 86_400_000), status, deposit },
   });
   if (deposit) await db.payment.create({ data: { restaurantId, kind: "DEPOSIT", refId: r.id, amount: deposit, method: "MP" } });
   return r;
