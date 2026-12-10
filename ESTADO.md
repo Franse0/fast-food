@@ -26,6 +26,244 @@ Entre corchetes, los otros bloques que comparten la función.
 6. **Estados**: Pedido: Pagado → En preparación → Listo → Retirado (o Rechazado). Reserva: Pendiente → Confirmada → Llegó / No vino (o Rechazada / Cancelada).
 7. **Piezas compartidas**: pagos (pedido, seña, suscripción), avisos al cliente, usuarios.
 
+## Funciones por bloque (detalle)
+
+Una función por línea. Entre corchetes, los otros bloques que la comparten.
+
+### Bloque 1 · Alta del local
+
+**Registro y acceso**
+
+- Crear cuenta del local con email y contraseña [7]
+- Verificar email del local [7]
+- Iniciar y cerrar sesión, recuperar contraseña [7]
+- Sumar empleados con rol (dueño, encargado, cocina, caja) [2, 7]
+
+**Datos del local**
+
+- Nombre, logo, foto de portada y descripción
+- Dirección y ubicación en mapa [3, 4]
+- Teléfono y redes
+- Tipo de cocina y etiquetas (veggie, sin TACC, etc.) [3]
+- Horarios de atención por día y feriados [3, 4]
+- Tiempo estimado de preparación por defecto [3]
+- Abrir y cerrar pedidos a mano (pausa por saturación) [2, 3]
+
+**Carta y precios**
+
+- Crear categorías de la carta y ordenarlas
+- Crear productos con nombre, descripción, foto y precio
+- Opciones y variantes (tamaño, punto, gustos) con precio extra
+- Agregados opcionales (extras) con precio
+- Marcar producto sin stock o pausado [2, 3]
+- Marcar etiquetas de producto (veggie, sin TACC, picante)
+- Editar precios en lote (aumento por porcentaje)
+- Ocultar o borrar productos y categorías
+
+**Mesas**
+
+- Cargar mesas con capacidad (cantidad de personas) [4]
+- Agrupar mesas por sector (salón, vereda, terraza) [4]
+- Definir turnos y duración de una reserva [4]
+- Bloquear mesas o fechas (evento privado, cerrado) [4]
+- Definir anticipación mínima y máxima para reservar [4]
+
+**Socios**
+
+- Activar o no el programa de socios [5]
+- Crear beneficios (descuento, producto gratis, prioridad en reservas) [5]
+- Definir precio y frecuencia de la suscripción si se paga [5, 7]
+- Condiciones de uso de cada beneficio (días, topes) [5]
+
+**Seña y cobros**
+
+- Elegir si las reservas piden seña [4]
+- Monto de la seña: fijo o por persona [4, 7]
+- Política de devolución de seña (cancelación, no vino) [4, 6]
+- Conectar cuenta de cobro (ej. Mercado Pago) [7]
+- Datos fiscales para facturación [7]
+
+**Publicación**
+
+- Checklist de lo mínimo para publicar (datos, carta, horario, cobro)
+- Vista previa de cómo lo ve el cliente [3]
+- Enviar a revisión o publicar directo (según P6)
+- Publicar, despublicar o pausar el local [3, 4, 5]
+
+### Bloque 2 · Día a día del local
+
+**Panel de pedidos**
+
+- Ver pedidos entrantes en tiempo real con sonido de alerta [3]
+- Ver detalle del pedido: productos, opciones, notas, cliente, hora de retiro [3]
+- Aceptar y pasar a En preparación [3, 6]
+- Ajustar el tiempo estimado de un pedido [3]
+- Marcar Listo, dispara aviso al cliente [3, 6, 7]
+- Marcar Retirado [3, 6]
+- Rechazar con motivo, dispara devolución [3, 6, 7]
+- Imprimir comanda o ticket
+- Filtrar por estado y buscar por número o cliente
+- Pausar pedidos o marcar productos sin stock en el momento [1, 3]
+
+**Panel de reservas**
+
+- Ver reservas del día y agenda por fecha [4]
+- Vista de mesas ocupadas por turno [4]
+- Confirmar o rechazar reservas pendientes, con motivo [4, 6]
+- Asignar o cambiar la mesa de una reserva [4]
+- Cargar reservas a mano (por teléfono o en el local) [4]
+- Marcar Llegó o No vino [4, 6]
+- Cancelar una reserva desde el local, con devolución de seña [4, 6, 7]
+- Ver notas del cliente (cumpleaños, silla de bebé)
+
+**Panel de pagos**
+
+- Ver cobros por pedido, seña y suscripción [7]
+- Ver devoluciones hechas [7]
+- Ver saldo y próximas liquidaciones [7]
+- Exportar movimientos (CSV o Excel)
+- Cierre de caja del día
+
+**Socios en el local**
+
+- Buscar y validar un socio en el mostrador [5]
+- Registrar el uso de un beneficio [5]
+
+**Reportes**
+
+- Ventas por día, semana y mes
+- Productos más vendidos
+- Ocupación de reservas y tasa de no vino
+- Cantidad de socios activos [5]
+
+**Equipo**
+
+- Ver qué hizo cada empleado (quién aceptó, rechazó, marcó) [7]
+
+### Bloque 3 · Pedido para retirar
+
+**Descubrir locales**
+
+- Listado de locales publicados [1]
+- Buscar por nombre y filtrar por tipo de cocina, etiquetas y abierto ahora [1]
+- Ordenar por cercanía (ubicación del cliente) [1]
+- Ver ficha del local: datos, horarios, ubicación, si acepta pedidos [1]
+
+**Carta**
+
+- Ver carta por categorías con fotos y precios [1]
+- Ver detalle del producto con opciones y extras [1]
+- Productos sin stock visibles pero no pedibles [1, 2]
+- Precio especial para socios si aplica [5]
+
+**Armar el pedido**
+
+- Agregar al carrito con opciones, extras y nota
+- Editar cantidades y quitar productos
+- Carrito de un solo local a la vez
+- Elegir horario de retiro: lo antes posible o más tarde [1]
+- Validar que el local está abierto y recibiendo pedidos [1, 2]
+- Aplicar beneficio de socio o cupón [5]
+- Ver total con detalle
+
+**Datos y pago**
+
+- Pedir como invitado o con cuenta (según P1) [7]
+- Nombre y teléfono para el retiro [7]
+- Pagar con medio online [7]
+- Reintentar si el pago falla, sin duplicar el pedido [7]
+- Comprobante del pedido con número [7]
+
+**Seguimiento**
+
+- Pantalla de estado del pedido en tiempo real [6]
+- Aviso cuando el local acepta, cuando está listo o si rechaza [2, 6, 7]
+- Ver devolución en caso de rechazo [7]
+- Código o número para mostrar al retirar [2]
+
+**Después**
+
+- Historial de pedidos del cliente [7]
+- Repetir un pedido anterior
+- Calificar el pedido (opcional, a definir)
+
+### Bloque 4 · Reserva
+
+**Elegir**
+
+- Elegir local desde el listado o la ficha [1, 3]
+- Elegir día en calendario (respeta anticipación mínima y máxima) [1]
+- Elegir cantidad de personas [1]
+- Ver horarios disponibles según mesas y turnos [1]
+- Si no hay lugar, sugerir otros horarios o días
+- Elegir sector si el local lo ofrece (salón, vereda) [1]
+- Nota para el local (ocasión, necesidades)
+
+**Datos y seña**
+
+- Nombre, teléfono y email del que reserva [7]
+- Mostrar política de seña y cancelación antes de pagar [1]
+- Pagar seña si el local la pide [1, 7]
+- Reintentar si el pago de la seña falla [7]
+- Aplicar beneficio de socio (ej. sin seña o prioridad) [5]
+
+**Confirmación**
+
+- Reserva queda Pendiente hasta que el local responda [2, 6]
+- Confirmación automática opcional del local [1, 2]
+- Aviso de confirmación o rechazo [2, 7]
+- Devolución de seña si el local rechaza [2, 7]
+
+**Antes de ir**
+
+- Recordatorio el día de la reserva [7]
+- Ver mis reservas [7]
+- Modificar día, hora o personas (sujeto a disponibilidad)
+- Cancelar con o sin devolución según política (P2) [6, 7]
+
+**El día**
+
+- Local marca Llegó o No vino [2, 6]
+- Seña se descuenta de la cuenta o queda para el local si no vino (P3) [2, 7]
+- Tolerancia de demora antes de liberar la mesa [1, 2]
+
+### Bloque 5 · Hacerse socio
+
+**Conocer**
+
+- Ver qué locales tienen programa de socios [1, 3]
+- Ver beneficios y condiciones de un local [1]
+- Ver precio y frecuencia de la suscripción (P4) [1]
+
+**Alta**
+
+- Crear usuario o iniciar sesión [7]
+- Aceptar términos del programa
+- Pagar la suscripción si corresponde [7]
+- Débito automático y renovación [7]
+- Aviso de bienvenida con sus beneficios [7]
+
+**Usar**
+
+- Carnet o código de socio en la app (QR o número) para validar en el local (P5) [2]
+- Ver beneficios disponibles y usados
+- Aplicar beneficio en pedidos y reservas [3, 4]
+- Aviso de beneficios nuevos o promociones del local [7]
+
+**Gestionar**
+
+- Ver mis membresías (puede ser socio de varios locales)
+- Cambiar medio de pago [7]
+- Cancelar la suscripción [7]
+- Aviso de pago fallido y de vencimiento [7]
+
+**Del lado del local**
+
+- Lista de socios con estado (activo, vencido, cancelado) [2]
+- Validar socio y registrar uso de beneficio [2]
+- Ver altas, bajas e ingresos por suscripciones [2]
+- Enviar novedades a los socios [7]
+
 ## Preguntas abiertas
 
 | # | Pregunta | Bloque | Respuesta |
