@@ -10,6 +10,11 @@ export const ROLES: Record<string, string> = {
   CUSTOMER: "Cliente",
 };
 
+// 4.5 → "4,5 %"; null → "—"
+export function formatPct(n: number | null) {
+  return n === null ? "—" : `${n.toLocaleString("es-AR")} %`;
+}
+
 export function slugify(text: string) {
   return text
     .normalize("NFD")
