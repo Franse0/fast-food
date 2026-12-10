@@ -385,7 +385,7 @@ Base: el repo `cobrada` (Franse0), que ya cobra con Mercado Pago en nombre de ca
 - Checkout Pro con el token del local para pedido y seña, sin `marketplace_fee`. Aviso (`/api/mp/aviso`) con firma `x-signature`: vuelve a pedir el pago a Mercado Pago, controla local y monto, y no acredita dos veces.
 - Socio: débito automático mensual (preapproval); cada cuota cobrada extiende un mes. Si no llega en 10 días, vence. Cancelar también lo cancela en Mercado Pago.
 - Devoluciones reales con la API de reembolsos y clave de idempotencia. Si Mercado Pago no responde, el pago queda aprobado para devolverlo a mano.
-- Avisos al cliente por WhatsApp (Cloud API) en cada cambio, con el link de seguimiento; los manda `POST /api/cron/avisos` cada minuto. Sin WhatsApp configurado esperan (el cliente igual ve el estado en su link). El local tiene un botón de WhatsApp en el pedido.
+- Avisos al cliente desde el WhatsApp de cada local (decisión D8): en el pedido listo y en la reserva confirmada, rechazada o cancelada hay un botón que abre WhatsApp con el mensaje y el link de seguimiento ya escritos. La plataforma no tiene WhatsApp propio.
 - Recuperar la clave por mail (Resend): link de 1 hora y un solo uso, sin decir si el mail existe; cierra las sesiones abiertas.
 - Comisión por día y por local en `/admin/comisiones` (cron `POST /api/cron/comisiones` de madrugada), con «Marcar cobrada» y lo que falta cobrar.
 
@@ -394,7 +394,6 @@ Base: el repo `cobrada` (Franse0), que ya cobra con Mercado Pago en nombre de ca
 - Pago por transferencia del cliente con confirmación del local (hoy el local sin Mercado Pago no cobra online).
 - PKCE en la conexión, aviso de permiso revocado y «Hay que reconectar Mercado Pago».
 - Desglose de cada pago (comisión de Mercado Pago, retenciones y neto).
-- WhatsApp: fuera de las 24 horas desde que escribió el cliente, Meta exige plantillas aprobadas. Hay que crear las plantillas en Meta antes de usarlo en serio.
 - Probar en el sandbox de Mercado Pago el aviso de cuota de suscripción (`subscription_authorized_payment`): la forma de la respuesta sale de la documentación y no la probé contra Mercado Pago.
 - Registro con Google, perfil con medios de pago guardados, borrar cuenta, plantillas de mensajes editables, aviso al local de pedido nuevo (hoy lo ve en pantalla con sonido), términos y privacidad.
 
@@ -425,6 +424,7 @@ Base: el repo `cobrada` (Franse0), que ya cobra con Mercado Pago en nombre de ca
 - D5 · La plata le llega al local por Mercado Pago o transferencia (P7).
 - D6 · El local se publica directo, sin revisión previa: se venden en persona y ya se los conoce (P6).
 - D7 · Por ahora un local por dueño. Varios locales por dueño queda para más adelante.
+- D8 · Los avisos al cliente salen del WhatsApp de cada local (botón con el mensaje armado), no de un WhatsApp oficial de la app: el local tiene comunicación directa con su cliente y la plataforma no paga plantillas.
 
 ## Registro
 
@@ -452,3 +452,4 @@ Base: el repo `cobrada` (Franse0), que ya cobra con Mercado Pago en nombre de ca
 - 2026-12-10 · Bloque 6 (Hacerse socio) en código: cuenta de cliente, suscripción mensual con pago simulado y renovación diaria por cron (D3), credencial QR con código de 6 letras (D4), validación en el local escaneando o escribiendo el código, uso de beneficios con quién lo registró, cancelación que vale hasta fin de mes. Quedan para después: condiciones por día y topes de cada beneficio, precio especial de socio en la carta.
 - 2026-12-10 · Bloque 7 (Estados) en código: transiciones en `src/lib/estados.ts` (desde el bloque 3), historial con quién y cuándo, y vencimientos automáticos por cron. Quedan a definir por Francisco: qué pasa con un pedido Listo que nunca se retira, y si el cliente puede cancelar un pedido pagado (hoy no puede).
 - 2026-12-10 · Bloque 8 (Piezas compartidas) en código: Mercado Pago real por local (conectar, Checkout Pro, débito de socios, avisos firmados, devoluciones), avisos por WhatsApp, recuperar clave por mail y comisión diaria. Las pruebas usan un fetch simulado, nunca la API real.
+- 2026-12-10 · Avisos al cliente: pasan al WhatsApp de cada local con un botón y el mensaje armado (D8). Se sacó el envío por WhatsApp de la plataforma.

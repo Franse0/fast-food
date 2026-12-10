@@ -1,3 +1,5 @@
+import { linkAviso } from "@/lib/avisos";
+import { BotonWhatsApp } from "@/components/boton-whatsapp";
 import Link from "next/link";
 import { db } from "@/lib/db";
 import { requireLocal } from "@/lib/session";
@@ -65,6 +67,10 @@ export default async function ReservasPage({ searchParams }: PageProps<"/local/r
               <Sello className={`text-[11px] ${COLOR[x.status] ?? ""}`}>{ESTADO_RESERVA[x.status]}</Sello>
             </div>
             {x.notes && <p className="rounded-[10px] bg-mostaza-claro px-3 py-2 text-sm">{x.notes}</p>}
+            {(() => {
+              const aviso = linkAviso("reservation", { ...x, restaurant: r }, x.status);
+              return aviso && ["CONFIRMED", "REJECTED", "CANCELLED"].includes(x.status) ? <BotonWhatsApp href={aviso}>{x.status === "CONFIRMED" ? "Avisarle que está confirmada" : "Avisarle por WhatsApp"}</BotonWhatsApp> : null;
+            })()}
             {x.status === "PENDING" && (
               <div className="punteada flex flex-col gap-2 pt-3">
                 <Boton id={x.id} to="CONFIRMED" label="Confirmar" clase="btn border-verde bg-verde">

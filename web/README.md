@@ -50,7 +50,8 @@ Pruebas: `npm test` (usan su propia base, `prisma/test.db`). Las reglas del pane
 - Vencimientos: `POST /api/cron/vencimientos` cada 5 minutos (mismo header). Reserva pendiente sin respuesta a la hora: se rechaza y devuelve la seña; seña sin pagar en 30 min: se cancela; confirmada sin Llegó 30 min después: No vino; pedido sin pagar en 1 hora: pago fallido.
 - Renovación mensual: `POST /api/cron/renovar` con `Authorization: Bearer $CRON_SECRET`, una vez por día.
 - Pagos: en producción, Checkout Pro de Mercado Pago con la cuenta de cada local (el dueño la conecta en `/local/cobro`). Hace falta `CLAVE_CIFRADO`, `APP_URL`, `MP_CLIENT_ID`, `MP_CLIENT_SECRET` y `MP_WEBHOOK_SECRET`; el aviso de Mercado Pago va a `/api/mp/aviso` (lo arma solo cada preferencia). Fuera de producción, o con `PAGOS_SIMULADOS=1`, se usa un pago simulado (`/pago/simulado/...`).
-- Avisos: `POST /api/cron/avisos` cada minuto manda los avisos por WhatsApp (`WHATSAPP_TOKEN`, `WHATSAPP_PHONE_ID`) y los mails (`RESEND_API_KEY`, `MAIL_FROM`). Sin configurar, esperan.
+- Avisos al cliente: los manda cada local desde su propio WhatsApp. En el pedido y la reserva hay un botón que abre WhatsApp con el mensaje armado.
+- Mails (recuperar clave): `POST /api/cron/avisos` cada minuto, con `RESEND_API_KEY` y `MAIL_FROM`. Sin configurar, esperan.
 - Comisión del día: `POST /api/cron/comisiones` una vez por día, de madrugada. Se ve y se marca cobrada en `/admin/comisiones`.
 - Clave olvidada: `/clave/olvide` manda un link por mail que vence en 1 hora.
 

@@ -3,7 +3,6 @@
 import { db } from "./db";
 import { registrarCambio } from "./dia-service";
 import { devolverPagos } from "./pagos";
-import { avisarCliente } from "./avisos";
 
 export const TOLERANCIA_NO_VINO_MIN = 30; // después de la hora, si no se marcó Llegó
 export const SENA_SIN_PAGAR_MIN = 30; // tiempo para pagar la seña
@@ -16,7 +15,6 @@ async function mover(id: string, de: string, a: string, motivo: string, devolver
   if (!c.count) return false;
   await registrarCambio("reservation", id, de, a, null, motivo);
   if (devolver) await devolverPagos(id);
-  await avisarCliente("reservation", id, a);
   return true;
 }
 

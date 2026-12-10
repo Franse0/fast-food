@@ -3,7 +3,8 @@ import { test, beforeEach, afterEach } from "node:test";
 import assert from "node:assert/strict";
 import { db } from "../src/lib/db";
 import { limpiar, armarLocal } from "./helpers";
-import { avisarCliente, enviarAvisos } from "../src/lib/avisos";
+import { linkAviso, enviarAvisos } from "../src/lib/avisos";
+import { moverPedido } from "../src/lib/dia-service";
 import { pedirRecupero, usarRecupero } from "../src/lib/clave-service";
 import { liquidarDia, marcarCobrada } from "../src/lib/comision-service";
 import { verifyPassword } from "../src/lib/passwords";
@@ -16,8 +17,7 @@ beforeEach(async () => {
   await limpiar();
   L = await armarLocal();
   enviados = [];
-  delete process.env.WHATSAPP_TOKEN;
-  delete process.env.WHATSAPP_PHONE_ID;
+  delete process.env.RESEND_API_KEY;
   globalThis.fetch = (async (url: string, init?: RequestInit) => {
     enviados.push({ url: String(url), body: init?.body ? JSON.parse(String(init.body)) : null });
     return Response.json({ ok: true });
@@ -30,27 +30,29 @@ afterEach(() => {
 const pedido = () =>
   db.order.create({ data: { restaurantId: L.restaurantId, number: 1, publicToken: "tok1", customerName: "Lu", customerPhone: "298 455-1122", total: 9000, prepMinutes: 20, status: "PREPARING" } });
 
-test("cada cambio de estado deja un aviso por WhatsApp al teléfono del cliente, con su link", async () => {
+test("el aviso sale del WhatsApp del local: link wa.me al teléfono del cliente con el mensaje armado", async () => {
   const o = await pedido();
-  await avisarCliente("order", o.id, "READY");
-  const n = await db.notification.findFirstOrThrow();
-  assert.equal(n.channel, "WHATSAPP");
-  assert.equal(n.to, "5492984551122");
-  assert.match(n.text, /listo para retirar/);
-  assert.match(n.text, /\/p\/tok1/);
+  const link = linkAviso("order", { ...o, restaurant: { name: "Empanadas La Barda" } }, "READY")!;
+  const u = new URL(link);
+  assert.equal(u.origin + u.pathname, "https://wa.me/5492984551122");
+  const texto = u.searchParams.get("text")!;
+  assert.match(texto, /Empanadas La Barda/);
+  assert.match(texto, /listo para retirar/);
+  assert.match(texto, /\/p\/tok1/);
+  assert.equal(linkAviso("order", { ...o, restaurant: { name: "X" } }, "PICKED_UP"), null);
 });
 
-test("sin WhatsApp configurado los avisos esperan; configurado, se mandan y quedan enviados", async () => {
+test("la plataforma no manda WhatsApp: solo los mails, y sin configurar esperan", async () => {
   const o = await pedido();
-  await avisarCliente("order", o.id, "READY");
+  await moverPedido(L.ownerId, L.restaurantId, o.id, "READY");
+  assert.equal(await db.notification.count(), 0);
+  await db.notification.create({ data: { channel: "EMAIL", to: "lu@ejemplo.com", subject: "Hola", text: "x" } });
   assert.deepEqual(await enviarAvisos(), { enviados: 0, fallidos: 0, sinConfigurar: 1 });
-  assert.equal((await db.notification.findFirstOrThrow()).status, "PENDING");
-
-  process.env.WHATSAPP_TOKEN = "t";
-  process.env.WHATSAPP_PHONE_ID = "99";
+  process.env.RESEND_API_KEY = "k";
+  process.env.MAIL_FROM = "Comanda <hola@comanda.test>";
   assert.deepEqual(await enviarAvisos(), { enviados: 1, fallidos: 0, sinConfigurar: 0 });
-  assert.equal((await db.notification.findFirstOrThrow()).status, "SENT");
-  assert.match(enviados[0].url, /\/99\/messages$/);
+  assert.match(enviados[0].url, /api\.resend\.com/);
+  delete process.env.RESEND_API_KEY;
 });
 
 test("recuperar la clave: el link sirve una vez y cambia la clave", async () => {

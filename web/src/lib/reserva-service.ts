@@ -5,7 +5,6 @@ import { db } from "./db";
 import { estaAbierto } from "./pedido-service";
 import { registrarCambio } from "./dia-service";
 import { PASOS_RESERVA, puedePasar } from "./estados";
-import { avisarCliente } from "./avisos";
 
 type Err = { error: string };
 const err = (error: string): Err => ({ error });
@@ -108,6 +107,5 @@ export async function cancelarReservaCliente(token: string, ahora = new Date()) 
   if (r.date.getTime() < ahora.getTime()) return err("La reserva ya pasó.");
   await db.reservation.update({ where: { id: r.id }, data: { status: "CANCELLED" } });
   await registrarCambio("reservation", r.id, r.status, "CANCELLED", null, "Canceló el cliente");
-  await avisarCliente("reservation", r.id, "CANCELLED");
   return { ok: "Reserva cancelada." };
 }
