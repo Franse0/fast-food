@@ -15,8 +15,10 @@ model User {
   name         String
   phone        String?
   passwordHash String
-  role         String // ADMIN | OWNER | CUSTOMER
+  role         String // ADMIN | OWNER | STAFF | CUSTOMER
   active       Boolean  @default(true)
+  // Clave temporal (alta o reseteo): al entrar tiene que cambiarla.
+  mustChangePassword Boolean @default(false)
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 
@@ -25,6 +27,7 @@ model User {
   soldRestaurants   Restaurant[]         @relation("RestaurantSeller")
   customerOf        RestaurantCustomer[]
   activities        ActivityLog[]
+  staffOf           RestaurantStaff[]
 }
 
 model Session {
@@ -49,6 +52,21 @@ model Restaurant {
   // Comisión propia del local en %. Si es null, se usa la comisión general de la plataforma.
   commissionPct  Float?
   internalNotes  String?
+  cuisine        String?
+  // Horario de lunes a domingo: JSON con 7 textos "HH:MM-HH:MM" ("" = cerrado).
+  openingHours   String?
+  prepMinutes    Int      @default(20)
+  ordersOpen     Boolean  @default(true)
+  // Seña de las reservas: NONE | PER_PERSON | FIXED, monto en pesos.
+  depositMode    String   @default("NONE")
+  depositAmount  Int?
+  clubEnabled    Boolean  @default(false)
+  clubPrice      Int?
+  // Cobro: MP | TRANSFER. La conexión de Mercado Pago llega con el bloque 8.
+  payoutMethod   String?
+  payoutAlias    String?
+  payoutHolder   String?
+  taxId          String?
   ownerId        String
   soldById       String?
   createdAt      DateTime @default(now())
@@ -56,9 +74,76 @@ model Restaurant {
 
   owner     User                 @relation("RestaurantOwner", fields: [ownerId], references: [id])
   soldBy    User?                @relation("RestaurantSeller", fields: [soldById], references: [id])
-  customers RestaurantCustomer[]
+  customers  RestaurantCustomer[]
+  staff      RestaurantStaff[]
+  categories Category[]
+  products   Product[]
+  tables     DiningTable[]
+  benefits   Benefit[]
 
   @@index([ownerId])
+}
+
+// Empleado de un local: MANAGER (encargado) | KITCHEN (cocina) | CASHIER (caja).
+model RestaurantStaff {
+  restaurantId String
+  userId       String
+  role         String
+  createdAt    DateTime   @default(now())
+  restaurant   Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  user         User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([restaurantId, userId])
+}
+
+model Category {
+  id           String     @id @default(cuid())
+  restaurantId String
+  name         String
+  position     Int        @default(0)
+  restaurant   Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  products     Product[]
+
+  @@index([restaurantId])
+}
+
+model Product {
+  id           String     @id @default(cuid())
+  restaurantId String
+  categoryId   String
+  name         String
+  description  String?
+  price        Int // en pesos
+  inStock      Boolean    @default(true)
+  hidden       Boolean    @default(false)
+  tags         String? // separadas por coma: veggie, sin TACC, picante
+  position     Int        @default(0)
+  createdAt    DateTime   @default(now())
+  restaurant   Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  category     Category   @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  @@index([restaurantId])
+}
+
+model DiningTable {
+  id           String     @id @default(cuid())
+  restaurantId String
+  name         String
+  seats        Int
+  sector       String?
+  restaurant   Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+
+  @@index([restaurantId])
+}
+
+model Benefit {
+  id           String     @id @default(cuid())
+  restaurantId String
+  title        String
+  detail       String?
+  restaurant   Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+
+  @@index([restaurantId])
 }
 
 // Cliente asociado a un local (pide, reserva o es socio). Lo llenan los bloques de cliente.

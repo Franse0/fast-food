@@ -62,6 +62,7 @@ export async function crearLocal(actorId: string, input: Record<string, unknown>
       name: d.ownerName,
       phone: d.ownerPhone,
       role: "OWNER",
+      mustChangePassword: true,
       passwordHash: await hashPassword(tempPassword),
     },
   });
@@ -154,7 +155,7 @@ export async function resetearClave(actorId: string, id: string) {
   if (!user) return { error: "No existe ese usuario." } as Err;
   if (user.role === "ADMIN") return { error: "La contraseña de un administrador la cambia él mismo." } as Err;
   const tempPassword = temporaryPassword();
-  await db.user.update({ where: { id }, data: { passwordHash: await hashPassword(tempPassword) } });
+  await db.user.update({ where: { id }, data: { passwordHash: await hashPassword(tempPassword), mustChangePassword: true } });
   await db.session.deleteMany({ where: { userId: id } });
   await logActivity({ actorId, action: "resetear_clave", entity: "usuario", entityId: id, detail: user.email });
   return { ok: `Nueva contraseña temporal para ${user.email}.`, tempPassword };

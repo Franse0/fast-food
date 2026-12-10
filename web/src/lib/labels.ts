@@ -7,6 +7,7 @@ export const RESTAURANT_STATUS: Record<string, string> = {
 export const ROLES: Record<string, string> = {
   ADMIN: "Administrador",
   OWNER: "Dueño de local",
+  STAFF: "Equipo de local",
   CUSTOMER: "Cliente",
 };
 
@@ -37,6 +38,25 @@ const ACTIONS: Record<string, string> = {
   reactivar_usuario: "Reactivó un usuario",
   resetear_clave: "Reseteó una contraseña",
   comision_general: "Cambió la comisión general",
+  cambiar_clave: "Eligió su contraseña",
+  local_datos: "Editó los datos",
+  local_horarios: "Cargó los horarios",
+  local_abrir_pedidos: "Abrió los pedidos",
+  local_pausar_pedidos: "Pausó los pedidos",
+  carta_categoria: "Creó una categoría",
+  carta_producto: "Guardó un producto",
+  carta_hay_stock: "Marcó con stock",
+  carta_sin_stock: "Marcó sin stock",
+  carta_borrar_producto: "Borró un producto",
+  carta_subir_precios: "Subió los precios",
+  mesas_agregar: "Agregó una mesa",
+  mesas_borrar: "Borró una mesa",
+  local_sena: "Cambió la seña",
+  club_config: "Configuró el club",
+  club_beneficio: "Agregó un beneficio",
+  local_cobro: "Cargó la cuenta de cobro",
+  equipo_sumar: "Sumó a alguien al equipo",
+  equipo_quitar: "Quitó a alguien del equipo",
 };
 
 export function actionLabel(action: string) {
