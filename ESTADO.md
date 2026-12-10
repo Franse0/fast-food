@@ -36,6 +36,8 @@ Una función por línea. Entre corchetes, los otros bloques que la comparten.
 
 **Jerarquía de usuarios:** administrador de la plataforma (Francisco y su equipo) → locales, cada uno asociado a su dueño → clientes, asociados a cada local donde piden, reservan o son socios. Cada nivel ve y gestiona solo lo que tiene debajo.
 
+**Para más adelante:** un dueño con varios locales, como en `cobrada` (un usuario y una conexión de Mercado Pago por dueño, compartidos por sus locales). Por ahora, un local por dueño.
+
 **Acceso**
 
 - Usuario administrador de la plataforma, separado de los usuarios de local y de cliente [8]
@@ -349,15 +351,24 @@ Una función por línea. Entre corchetes, los otros bloques que la comparten.
 
 **Pagos**
 
-- Integración con pasarela (ej. Mercado Pago) [2]
-- Cobro de pedido [4]
-- Cobro de seña [5]
-- Cobro de suscripción mensual recurrente (D3) [6]
-- Devolución total o parcial [3, 4, 5]
-- Comisión de la plataforma por operación (a definir)
-- La plata le llega al local por Mercado Pago o transferencia (D5) [3]
+Base: el repo `cobrada` (Franse0), que ya cobra con Mercado Pago en nombre de cada local. Entre paréntesis, de dónde sale: «cobrada» si se reutiliza, «nuevo» si cobrada no lo hace.
+
+- Conectar la cuenta de Mercado Pago del local por OAuth (código + PKCE S256 + `state` de un uso que vence a los 10 minutos), con botón o QR (cobrada: `src/conexion-mp.js`, `src/rutas-oauth.js`) [2]
+- Guardar los tokens del local cifrados (AES-256-GCM, atados al dueño); nunca llegan al navegador ni a los logs (cobrada: `src/cifrado.js`) [2]
+- Renovar el token antes de que venza y, si Mercado Pago deja de aceptarlo, marcar «Hay que reconectar Mercado Pago» (cobrada) [2, 3]
+- Una cuenta de Mercado Pago pertenece a un solo dueño (índice único) (cobrada) [1, 2]
+- Cobro de pedido y de seña online con Checkout Pro, creado con el token del local: la plata entra directo a la cuenta del local (D5) (nuevo: cobrada cobra con QR en la caja) [4, 5]
+- Al local le llega cada pago completo: la comisión de la plataforma no se descuenta en cada cobro (sin `marketplace_fee`) [3]
+- Comisión de la plataforma calculada en el resumen del día del local, sobre lo cobrado (monto a definir) (nuevo) [1, 3]
+- Local sin Mercado Pago: el cliente paga por transferencia a su CBU/alias y el local confirma que la recibió (D5) (nuevo) [2, 3]
+- Cobro de suscripción mensual de socio con suscripción de Mercado Pago creada con el token del local (D3) (nuevo) [6]
+- Abono de los locales a la plataforma, si se cobra: plan de suscripción de Mercado Pago sin programar, como cobrada (`docs/suscripcion-mercado-pago.md`) [1]
+- Devolución total o parcial con la API de reembolsos y el token del local (nuevo: cobrada no devuelve) [3, 4, 5]
+- Clave de idempotencia en cada cobro, para reintentar sin duplicar (cobrada) [4, 5]
+- Webhooks: firma `x-signature` (HMAC-SHA256), respuesta inmediata, no creerle al cuerpo y volver a pedir el pago con el token del local, reintentos; aviso de permiso revocado (cobrada: `src/webhooks-mp.js`)
+- Desglose de cada pago: bruto, comisión de Mercado Pago, retenciones y neto (cobrada: `desgloseDePago` en `src/mercadopago.js`) [3]
 - Registro de todos los movimientos [3]
-- Webhooks de confirmación de pago y manejo de pagos duplicados
+- Pruebas con un simulador de Mercado Pago, nunca la API real (cobrada: `pruebas/mock-mp.mjs`)
 
 **Avisos**
 
@@ -411,4 +422,6 @@ Una función por línea. Entre corchetes, los otros bloques que la comparten.
 - 2026-12-10 · Francisco respondió P1, P2, P3, P4 y P7; P5 se resolvió con lo habitual (credencial QR). Decisiones D1 a D5 cargadas en las funciones.
 - 2026-12-10 · P6 respondida: el local se publica directo (D6). No quedan preguntas abiertas.
 - 2026-12-10 · Se suma el Panel de administrador como bloque 1, a pedido de Francisco: es la primera parte. Los demás bloques corren un número (Alta del local pasa a 2, …, Piezas compartidas a 8). Las líneas anteriores del registro usan la numeración vieja.
+- 2026-12-10 · Pagos del bloque 8 revisados contra `cobrada`: se reutiliza la conexión OAuth, los tokens cifrados, la renovación, los webhooks, la idempotencia y el desglose; es nuevo el cobro online con Checkout Pro, la comisión, las devoluciones, la suscripción de socio y la transferencia.
+- 2026-12-10 · Un local por dueño por ahora; varios locales por dueño queda para más adelante. La comisión de la plataforma no se descuenta en cada pago: se calcula en el resumen del día.
 - 2026-12-10 · Bloque 1 (Panel de administrador) en código: Next.js 16 + Prisma (SQLite en desarrollo) en `web/`. Pagos y reportes de pedidos, reservas y socios quedan para cuando existan esos bloques.
