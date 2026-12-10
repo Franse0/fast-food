@@ -19,14 +19,17 @@ npm run crear-admin -- tu@email.com "Tu nombre" "una-clave-de-8+"
 npm run dev
 ```
 
-Entrá a http://localhost:3000/ingresar con ese usuario.
+Entrá a http://localhost:3000/ingresar con ese usuario. Está pensada para el celular.
+
+Pruebas: `npm test` (usan su propia base, `prisma/test.db`). Las reglas del panel están en `src/lib/admin-service.ts`.
 
 ## Qué hay
 
 - `/ingresar`: ingreso y salida.
 - `/admin`: resumen de locales y usuarios.
-- `/admin/locales`: lista con búsqueda y filtro por estado; alta de un local con su dueño (contraseña temporal); ficha para editar datos, publicar, pausar con motivo, comisión propia, notas internas, resetear la clave del dueño y ver la actividad.
+- `/admin/locales`: lista con búsqueda y filtro por estado; alta de un local con su dueño (contraseña temporal); ficha para editar datos, publicar (pide dirección, teléfono y dueño activo), pausar con motivo obligatorio, comisión propia, notas internas, resetear la clave del dueño y ver la actividad.
 - `/admin/usuarios`: buscar, filtrar por tipo, bloquear o reactivar, resetear clave de dueños.
+- `/admin/mas`: comisiones, administradores, actividad y salir.
 - `/admin/comisiones`: comisión general y locales con comisión propia.
 - `/admin/administradores`: sumar administradores.
 - `/admin/actividad`: registro de quién hizo qué.

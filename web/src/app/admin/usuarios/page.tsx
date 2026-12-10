@@ -3,7 +3,10 @@ import { db } from "@/lib/db";
 import { requireAdmin } from "@/lib/session";
 import { ROLES } from "@/lib/labels";
 import { ActionForm } from "@/components/action-form";
+import { Sello } from "@/components/sello";
 import { resetPassword, setUserActive } from "../actions";
+
+const ROL_CORTO: Record<string, string> = { ADMIN: "Admins", OWNER: "Dueños", CUSTOMER: "Clientes" };
 
 export default async function UsuariosPage({ searchParams }: PageProps<"/admin/usuarios">) {
   const admin = await requireAdmin();
@@ -22,68 +25,72 @@ export default async function UsuariosPage({ searchParams }: PageProps<"/admin/u
     orderBy: { createdAt: "desc" },
     take: 200,
   });
+  const filtro = (r?: string) => {
+    const p = new URLSearchParams();
+    if (query) p.set("q", query);
+    if (r) p.set("rol", r);
+    const qs = p.toString();
+    return `/admin/usuarios${qs ? `?${qs}` : ""}`;
+  };
   return (
-    <div className="flex max-w-5xl flex-col gap-4">
-      <h1 className="text-2xl font-semibold">Usuarios</h1>
-      <form className="flex flex-wrap gap-2">
-        <input className="input max-w-xs" name="q" placeholder="Buscar por nombre, email o teléfono" defaultValue={query} />
-        <select className="input w-auto" name="rol" defaultValue={role ?? ""}>
-          <option value="">Todos</option>
-          {Object.entries(ROLES).map(([k, v]) => (
-            <option key={k} value={k}>{v}</option>
+    <>
+      <header className="flex flex-col gap-3">
+        <h1 className="titulo">Usuarios</h1>
+        <form role="search" className="relative">
+          {role && <input type="hidden" name="rol" value={role} />}
+          <label htmlFor="q" className="sr-only">Buscar por nombre, email o teléfono</label>
+          <input id="q" className="campo pl-10" type="search" name="q" placeholder="Nombre, email o teléfono" defaultValue={query} />
+          <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" fill="none" stroke="#4F5260" strokeWidth="2" strokeLinecap="round" className="absolute top-[13px] left-3.5"><circle cx="8" cy="8" r="5.5" /><path d="M12.2 12.2 16 16" /></svg>
+        </form>
+        <nav aria-label="Filtrar por tipo" className="-mx-4 flex gap-1.5 overflow-x-auto px-4 pb-1 [scrollbar-width:none]">
+          <Link href={filtro()} className="chip no-underline" aria-current={!role ? "page" : undefined}>Todos</Link>
+          {Object.keys(ROLES).map((k) => (
+            <Link key={k} href={filtro(k)} className="chip no-underline" aria-current={role === k ? "page" : undefined}>{ROL_CORTO[k]}</Link>
           ))}
-        </select>
-        <button className="btn-secondary">Filtrar</button>
-      </form>
-      <div className="card overflow-x-auto p-0">
-        <table className="table">
-          <thead>
-            <tr><th>Usuario</th><th>Tipo</th><th>Locales</th><th>Estado</th><th></th></tr>
-          </thead>
-          <tbody>
-            {users.map((u) => {
-              const locals = u.role === "OWNER" ? u.ownedRestaurants : u.customerOf.map((c) => c.restaurant);
-              return (
-                <tr key={u.id}>
-                  <td>{u.name}<br /><span className="text-stone-500">{u.email}</span></td>
-                  <td>{ROLES[u.role]}</td>
-                  <td>
+        </nav>
+      </header>
+
+      <ul className="flex flex-col gap-3">
+        {users.map((u) => {
+          const locals = u.role === "OWNER" ? u.ownedRestaurants : u.customerOf.map((c) => c.restaurant);
+          return (
+            <li key={u.id} className="tarjeta flex flex-col gap-3">
+              <div className="flex items-start justify-between gap-2.5">
+                <div className="min-w-0">
+                  <strong className="font-display text-lg leading-tight font-bold">{u.name}</strong>
+                  <p className="truncate text-sm text-gris">{u.email}{u.phone && ` · ${u.phone}`}</p>
+                  <p className="text-sm">
+                    {ROLES[u.role]}
                     {locals.map((l, i) => (
                       <span key={l.id}>
-                        {i > 0 && ", "}
-                        <Link className="underline" href={`/admin/locales/${l.id}`}>{l.name}</Link>
+                        {i === 0 ? " · " : ", "}
+                        <Link className="font-semibold" href={`/admin/locales/${l.id}`}>{l.name}</Link>
                       </span>
                     ))}
-                    {locals.length === 0 && <span className="text-stone-400">—</span>}
-                  </td>
-                  <td>{u.active ? "Activo" : <span className="text-red-700">Bloqueado</span>}</td>
-                  <td>
-                    <div className="flex flex-wrap items-start gap-2">
-                    {u.id !== admin.id && (
-                      <form action={setUserActive}>
-                        <input type="hidden" name="id" value={u.id} />
-                        <input type="hidden" name="active" value={String(!u.active)} />
-                        <button className={u.active ? "btn-danger" : "btn-secondary"}>
-                          {u.active ? "Bloquear" : "Reactivar"}
-                        </button>
-                      </form>
-                    )}
-                    {u.role === "OWNER" && (
-                      <ActionForm action={resetPassword} submitLabel="Resetear clave" buttonClass="btn-secondary" className="flex flex-col gap-1">
-                        <input type="hidden" name="id" value={u.id} />
-                      </ActionForm>
-                    )}
-                    </div>
-                  </td>
-                </tr>
-              );
-            })}
-            {users.length === 0 && (
-              <tr><td colSpan={5} className="text-stone-500">No hay usuarios con ese filtro.</td></tr>
-            )}
-          </tbody>
-        </table>
-      </div>
-    </div>
+                  </p>
+                </div>
+                {!u.active && <Sello className="text-[11px] text-rojo">Bloqueado</Sello>}
+              </div>
+              {(u.id !== admin.id || u.role === "OWNER") && (
+                <div className="punteada flex flex-col gap-2 pt-3 sm:flex-row sm:items-start">
+                  {u.role === "OWNER" && (
+                    <ActionForm action={resetPassword} submitLabel="Resetear clave" buttonClass="btn-claro" buttonFull className="flex flex-1 flex-col gap-2">
+                      <input type="hidden" name="id" value={u.id} />
+                    </ActionForm>
+                  )}
+                  {u.id !== admin.id && (
+                    <ActionForm action={setUserActive} submitLabel={u.active ? "Bloquear" : "Reactivar"} buttonClass={u.active ? "btn-claro border-rojo text-rojo" : "btn"} buttonFull className="flex flex-1 flex-col gap-2">
+                      <input type="hidden" name="id" value={u.id} />
+                      <input type="hidden" name="active" value={String(!u.active)} />
+                    </ActionForm>
+                  )}
+                </div>
+              )}
+            </li>
+          );
+        })}
+        {users.length === 0 && <li className="tarjeta text-sm text-gris">No hay usuarios con ese filtro.</li>}
+      </ul>
+    </>
   );
 }

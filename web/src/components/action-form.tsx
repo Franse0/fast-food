@@ -15,6 +15,7 @@ export function ActionForm({
   resetOnSuccess = false,
   linkToRestaurant = false,
   buttonClass = "btn",
+  buttonFull = false,
 }: {
   action: Action;
   children?: ReactNode;
@@ -23,6 +24,7 @@ export function ActionForm({
   resetOnSuccess?: boolean;
   linkToRestaurant?: boolean;
   buttonClass?: string;
+  buttonFull?: boolean;
 }) {
   const [state, formAction, pending] = useActionState(action, undefined);
   // Vaciamos el formulario solo después de un alta exitosa, no cuando hay error.
@@ -45,20 +47,29 @@ export function ActionForm({
       key={resetKey}
     >
       {children}
-      {state?.error && <p className="col-span-full text-sm text-red-700">{state.error}</p>}
-      {state?.ok && <p className="col-span-full text-sm text-green-700">{state.ok}</p>}
+      {state?.error && <p role="alert" className="col-span-full rounded-[10px] bg-rojo-claro px-3 py-2.5 text-sm text-[#8E1526]">{state.error}</p>}
+      {state?.ok && !state.tempPassword && <p role="status" className="col-span-full text-sm font-semibold text-verde">{state.ok}</p>}
       {state?.tempPassword && (
-        <div className="col-span-full rounded-md border border-amber-300 bg-amber-50 p-3 text-sm">
-          Contraseña temporal: <code className="font-mono font-semibold">{state.tempPassword}</code>
-          <br />
-          Pasásela al dueño. No se vuelve a mostrar.
+        <div role="status" className="ticket col-span-full flex flex-col gap-2 border-2 border-b-0 border-tinta px-4 pt-3 text-sm leading-snug">
+          <span>{state.ok}</span>
+          <span className="text-gris">Contraseña temporal</span>
+          <strong className="font-display text-2xl font-extrabold tracking-wider">{state.tempPassword}</strong>
+          <span>Pasásela al dueño. No se vuelve a mostrar.</span>
+          <a
+            className="btn-claro w-full"
+            target="_blank"
+            rel="noreferrer"
+            href={`https://wa.me/?text=${encodeURIComponent(`Tu contraseña temporal para entrar es: ${state.tempPassword}. Cambiala al entrar.`)}`}
+          >
+            Mandar por WhatsApp
+          </a>
         </div>
       )}
       {linkToRestaurant && state?.restaurantId && (
-        <Link className="col-span-full text-sm underline" href={`/admin/locales/${state.restaurantId}`}>Ir al local</Link>
+        <Link className="col-span-full font-semibold underline" href={`/admin/locales/${state.restaurantId}`}>Ir al local</Link>
       )}
       <div className="col-span-full">
-        <button className={buttonClass} disabled={pending}>{pending ? "Guardando…" : submitLabel}</button>
+        <button className={`${buttonClass} ${buttonFull ? "w-full" : ""}`} disabled={pending}>{pending ? "Guardando…" : submitLabel}</button>
       </div>
     </form>
   );

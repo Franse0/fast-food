@@ -2,10 +2,23 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
 import { requireAdmin } from "@/lib/session";
-import { RESTAURANT_STATUS, actionLabel } from "@/lib/labels";
+import { actionLabel, formatPct } from "@/lib/labels";
 import { getDefaultCommission } from "@/lib/settings";
 import { ActionForm } from "@/components/action-form";
+import { SelloEstado } from "@/components/sello";
 import { resetPassword, setRestaurantStatus, updateRestaurant } from "../../actions";
+
+const fechaHora = (d: Date) =>
+  d.toLocaleString("es-AR", { day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "America/Argentina/Buenos_Aires" });
+
+function Estado({ id, status, label, className }: { id: string; status: string; label: string; className: string }) {
+  return (
+    <ActionForm action={setRestaurantStatus} submitLabel={label} buttonClass={className} buttonFull className="flex flex-1 flex-col gap-2">
+      <input type="hidden" name="id" value={id} />
+      <input type="hidden" name="status" value={status} />
+    </ActionForm>
+  );
+}
 
 export default async function LocalPage({ params }: PageProps<"/admin/locales/[id]">) {
   await requireAdmin();
@@ -15,13 +28,16 @@ export default async function LocalPage({ params }: PageProps<"/admin/locales/[i
     include: { owner: true, soldBy: true, _count: { select: { customers: true } } },
   });
   if (!r) notFound();
-  const defaultCommission = await getDefaultCommission();
-  const activity = await db.activityLog.findMany({
-    where: { entity: "local", entityId: r.id },
-    include: { actor: true },
-    orderBy: { createdAt: "desc" },
-    take: 20,
-  });
+  const [general, activity] = await Promise.all([
+    getDefaultCommission(),
+    db.activityLog.findMany({
+      where: { entity: "local", entityId: r.id },
+      include: { actor: true },
+      orderBy: { createdAt: "desc" },
+      take: 20,
+    }),
+  ]);
+  const pct = r.commissionPct ?? general;
 
   // Lo mínimo para publicar. Carta, horarios y cobro se suman con el bloque 2 (Alta del local).
   const checklist = [
@@ -29,122 +45,131 @@ export default async function LocalPage({ params }: PageProps<"/admin/locales/[i
     { label: "Dirección", done: !!r.address },
     { label: "Teléfono", done: !!r.phone },
     { label: "Dueño con usuario activo", done: r.owner.active },
-    { label: "Carta, horarios y cuenta de cobro (llegan con el bloque 2)", done: false, pending: true },
   ];
+  const listos = checklist.filter((c) => c.done).length;
 
   return (
-    <div className="flex max-w-4xl flex-col gap-6">
-      <div>
-        <Link href="/admin/locales" className="text-sm text-stone-500 underline">← Locales</Link>
-        <div className="mt-2 flex flex-wrap items-center gap-3">
-          <h1 className="text-2xl font-semibold">{r.name}</h1>
-          <span className="rounded-full bg-stone-200 px-3 py-1 text-xs font-medium">{RESTAURANT_STATUS[r.status]}</span>
-        </div>
-        {r.status === "PAUSED" && r.pauseReason && (
-          <p className="mt-1 text-sm text-stone-600">Motivo de la pausa: {r.pauseReason}</p>
-        )}
-      </div>
+    <>
+      <Link href="/admin/locales" className="-mt-2 inline-flex min-h-11 w-fit items-center gap-1 font-semibold no-underline">
+        <svg width="20" height="20" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M10 3 5 8l5 5" /></svg>
+        Locales
+      </Link>
 
-      <section className="card flex flex-col gap-3">
-        <h2 className="font-medium">Estado</h2>
-        <div className="flex flex-wrap items-end gap-2">
-          {r.status !== "PUBLISHED" && (
-            <form action={setRestaurantStatus}>
-              <input type="hidden" name="id" value={r.id} />
-              <input type="hidden" name="status" value="PUBLISHED" />
-              <button className="btn">Publicar</button>
-            </form>
-          )}
-          {r.status !== "PAUSED" && (
-            <form action={setRestaurantStatus} className="flex flex-wrap items-end gap-2">
+      <section className="ticket flex flex-col gap-3 px-[18px] pt-[18px] pb-8">
+        <div className="flex items-start justify-between gap-2.5">
+          <span className="text-[13px] font-bold text-gris">Alta {r.createdAt.toLocaleDateString("es-AR")}</span>
+          <SelloEstado status={r.status} />
+        </div>
+        <h1 className="font-display text-[32px] leading-[1.02] font-extrabold tracking-[-0.03em]">{r.name}</h1>
+        {r.status === "PAUSED" && (
+          <p className="rounded-[10px] bg-rojo-claro px-3 py-2.5 text-sm text-[#8E1526]">
+            Motivo: <strong>{r.pauseReason ?? "sin anotar"}</strong>. No aparece en la app.
+          </p>
+        )}
+        <div className="punteada grid grid-cols-2 gap-2.5 pt-3 text-sm">
+          <div><div className="text-gris">Comisión</div><strong className="font-display text-[22px] font-extrabold">{formatPct(pct)}</strong></div>
+          <div><div className="text-gris">Clientes</div><strong className="font-display text-[22px] font-extrabold">{r._count.customers}</strong></div>
+        </div>
+      </section>
+
+      <section className="tarjeta flex flex-col gap-3">
+        <h2 className="subtitulo flex items-center justify-between">
+          Para publicar
+          <span className={`font-sans text-sm font-semibold ${listos === checklist.length ? "text-verde" : "text-rojo"}`}>{listos} de {checklist.length}</span>
+        </h2>
+        <ul className="flex flex-col gap-2 text-[15px]">
+          {checklist.map((c) => (
+            <li key={c.label} className="flex items-center gap-2.5">
+              <span aria-hidden="true" className={`grid size-5 flex-none place-items-center rounded-full text-xs font-bold text-white ${c.done ? "bg-verde" : "border-2 border-linea bg-white"}`}>{c.done ? "✓" : ""}</span>
+              <span className={c.done ? "" : "text-gris"}>{c.label}{c.done ? "" : " (falta)"}</span>
+            </li>
+          ))}
+          <li className="text-sm text-gris">Carta, horarios y cobro se suman con el alta del local.</li>
+        </ul>
+        <div className="punteada flex flex-col gap-2.5 pt-3 sm:flex-row">
+          {r.status !== "PUBLISHED" && <Estado id={r.id} status="PUBLISHED" label={r.status === "PAUSED" ? "Publicar de nuevo" : "Publicar"} className="btn" />}
+          {r.status !== "DRAFT" && <Estado id={r.id} status="DRAFT" label="Volver a borrador" className="btn-claro" />}
+        </div>
+        {r.status !== "PAUSED" && (
+          <details className="group rounded-xl border-2 border-rojo px-3">
+            <summary className="flex min-h-11 cursor-pointer items-center font-semibold text-rojo">Pausar el local…</summary>
+            <ActionForm action={setRestaurantStatus} submitLabel="Pausar" buttonClass="btn-peligro" buttonFull className="flex flex-col gap-3 pb-3">
               <input type="hidden" name="id" value={r.id} />
               <input type="hidden" name="status" value="PAUSED" />
-              <input className="input w-64" name="pauseReason" placeholder="Motivo (falta de pago, pedido del local…)" />
-              <button className="btn-danger">Pausar</button>
-            </form>
-          )}
-          {r.status !== "DRAFT" && (
-            <form action={setRestaurantStatus}>
-              <input type="hidden" name="id" value={r.id} />
-              <input type="hidden" name="status" value="DRAFT" />
-              <button className="btn-secondary">Volver a borrador</button>
-            </form>
-          )}
-        </div>
-        <div>
-          <p className="mb-1 text-sm font-medium text-stone-700">Checklist para publicar</p>
-          <ul className="text-sm">
-            {checklist.map((c) => (
-              <li key={c.label} className={c.pending ? "text-stone-400" : c.done ? "text-green-700" : "text-red-700"}>
-                {c.done ? "✓" : "○"} {c.label}
-              </li>
-            ))}
-          </ul>
-        </div>
+              <label className="etiqueta">
+                ¿Por qué lo pausás?
+                <input className="campo font-normal" name="pauseReason" list="motivos" required placeholder="Falta de pago, lo pidió el local…" />
+              </label>
+              <datalist id="motivos">
+                <option value="Falta de pago" />
+                <option value="Lo pidió el local" />
+                <option value="Problemas con pedidos" />
+              </datalist>
+            </ActionForm>
+          </details>
+        )}
       </section>
 
-      <section className="card">
-        <h2 className="mb-3 font-medium">Datos del local</h2>
-        <ActionForm action={updateRestaurant} submitLabel="Guardar cambios" className="grid gap-4 md:grid-cols-2">
-          <input type="hidden" name="id" value={r.id} />
-          <div className="md:col-span-2">
-            <label className="label" htmlFor="name">Nombre</label>
-            <input className="input" id="name" name="name" defaultValue={r.name} required />
+      <section className="flex flex-col gap-2.5 rounded-2xl bg-tinta p-4 text-white">
+        <div className="flex items-start justify-between gap-2.5">
+          <div className="text-[15px] leading-snug">
+            <span className="text-[13px] text-[#D6D4E0]">Dueño</span>
+            <br />
+            <strong className="font-semibold">{r.owner.name}</strong>
+            {!r.owner.active && <span className="ml-2 text-[#FF8A98]">(bloqueado)</span>}
+            <br />
+            {r.owner.email}
           </div>
-          <div>
-            <label className="label" htmlFor="address">Dirección</label>
-            <input className="input" id="address" name="address" defaultValue={r.address ?? ""} />
-          </div>
-          <div>
-            <label className="label" htmlFor="phone">Teléfono</label>
-            <input className="input" id="phone" name="phone" defaultValue={r.phone ?? ""} />
-          </div>
-          <div className="md:col-span-2">
-            <label className="label" htmlFor="description">Descripción</label>
-            <textarea className="input" id="description" name="description" rows={2} defaultValue={r.description ?? ""} />
-          </div>
-          <div>
-            <label className="label" htmlFor="commissionPct">Comisión propia (%)</label>
-            <input className="input" id="commissionPct" name="commissionPct" inputMode="decimal" defaultValue={r.commissionPct ?? ""} />
-            <p className="mt-1 text-xs text-stone-500">
-              Vacío = usa la general ({defaultCommission === null ? "sin definir" : `${defaultCommission}%`}).
-            </p>
-          </div>
-          <div className="md:col-span-2">
-            <label className="label" htmlFor="internalNotes">Notas internas</label>
-            <textarea className="input" id="internalNotes" name="internalNotes" rows={3} defaultValue={r.internalNotes ?? ""} />
-          </div>
-        </ActionForm>
-      </section>
-
-      <section className="card flex flex-col gap-3">
-        <h2 className="font-medium">Dueño</h2>
-        <p className="text-sm">
-          {r.owner.name} · {r.owner.email}
-          {r.owner.phone && ` · ${r.owner.phone}`}
-          {!r.owner.active && <span className="ml-2 text-red-700">(bloqueado)</span>}
-        </p>
-        <ActionForm action={resetPassword} submitLabel="Generar contraseña temporal" buttonClass="btn-secondary" className="flex flex-col gap-2">
+          {r.owner.phone && (
+            <a href={`tel:${r.owner.phone.replace(/[^\d+]/g, "")}`} aria-label={`Llamar a ${r.owner.name}`} className="grid size-12 flex-none place-items-center rounded-full bg-mostaza text-tinta">
+              <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 3h3l2 5-2.5 1.5a11 11 0 0 0 5 5L14 12l5 2v3a2 2 0 0 1-2 2A15 15 0 0 1 3 5a2 2 0 0 1 2-2" /></svg>
+            </a>
+          )}
+        </div>
+        <ActionForm action={resetPassword} submitLabel="Generar contraseña temporal" buttonClass="btn-claro" buttonFull className="flex flex-col gap-2 text-tinta">
           <input type="hidden" name="id" value={r.owner.id} />
         </ActionForm>
       </section>
 
-      <section className="card text-sm text-stone-600">
-        <p>Clientes asociados: {r._count.customers}</p>
-        <p>Dado de alta por: {r.soldBy?.name ?? "—"} el {r.createdAt.toLocaleDateString("es-AR")}</p>
-      </section>
+      <details className="tarjeta py-1">
+        <summary className="subtitulo flex min-h-12 cursor-pointer items-center">Datos y comisión</summary>
+        <ActionForm action={updateRestaurant} submitLabel="Guardar" buttonFull className="flex flex-col gap-3 pb-3">
+          <input type="hidden" name="id" value={r.id} />
+          <label className="etiqueta">Nombre<input className="campo font-normal" name="name" defaultValue={r.name} required /></label>
+          <label className="etiqueta">Dirección<input className="campo font-normal" name="address" defaultValue={r.address ?? ""} /></label>
+          <label className="etiqueta">Teléfono<input className="campo font-normal" name="phone" type="tel" defaultValue={r.phone ?? ""} /></label>
+          <label className="etiqueta">Descripción<textarea className="campo font-normal" name="description" rows={2} defaultValue={r.description ?? ""} /></label>
+          <label className="etiqueta">
+            Comisión propia (%)
+            <input className="campo font-normal" name="commissionPct" inputMode="decimal" defaultValue={r.commissionPct ?? ""} />
+            <span className="text-xs font-normal text-gris">Vacío = usa la general ({general === null ? "sin definir" : formatPct(general)}).</span>
+          </label>
+          <label className="etiqueta">Notas internas<textarea className="campo font-normal" name="internalNotes" rows={3} defaultValue={r.internalNotes ?? ""} /></label>
+        </ActionForm>
+      </details>
 
-      <section className="card">
-        <h2 className="mb-3 font-medium">Actividad del local</h2>
-        <ul className="flex flex-col gap-1 text-sm">
+      {r.internalNotes && (
+        <section className="flex flex-col gap-1.5 rounded-2xl bg-mostaza-claro p-4">
+          <h2 className="font-display text-lg font-bold">Notas internas</h2>
+          <p className="text-sm whitespace-pre-line text-[#3D3200]">{r.internalNotes}</p>
+          <p className="text-xs text-[#3D3200]">Lo dio de alta {r.soldBy?.name ?? "—"}.</p>
+        </section>
+      )}
+
+      <section className="flex flex-col gap-1.5">
+        <h2 className="font-display text-lg font-bold">Actividad</h2>
+        <ul className="ticket px-4 pt-1 pb-7 text-sm">
           {activity.map((a) => (
-            <li key={a.id}>
-              <span className="text-stone-500">{a.createdAt.toLocaleString("es-AR")}</span> · {a.actor?.name ?? "Sistema"} · {actionLabel(a.action)}
-              {a.detail && ` · ${a.detail}`}
+            <li key={a.id} className="border-b-2 border-dashed border-[#E4E6EA] py-2.5 last:border-0">
+              <span className="text-gris">{fechaHora(a.createdAt)}</span>
+              <br />
+              <strong className="font-semibold">{a.actor?.name ?? "Sistema"}</strong> · {actionLabel(a.action)}
+              {a.detail && `: ${a.detail}`}
             </li>
           ))}
+          {activity.length === 0 && <li className="py-2.5 text-gris">Sin movimientos.</li>}
         </ul>
       </section>
-    </div>
+    </>
   );
 }

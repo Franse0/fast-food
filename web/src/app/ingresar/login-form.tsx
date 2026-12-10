@@ -7,7 +7,7 @@ export function LoginForm() {
   const [state, action, pending] = useActionState(login, undefined);
   return (
     <form
-      className="card flex flex-col gap-4"
+      className="ticket flex flex-col gap-4 px-5 pt-5 pb-10"
       onSubmit={(e) => {
         e.preventDefault();
         const data = new FormData(e.currentTarget);
@@ -15,15 +15,15 @@ export function LoginForm() {
       }}
     >
       <div>
-        <label className="label" htmlFor="email">Email</label>
-        <input className="input" id="email" name="email" type="email" autoComplete="email" required />
+        <label className="etiqueta mb-1.5" htmlFor="email">Email</label>
+        <input className="campo" id="email" name="email" type="email" autoComplete="email" required />
       </div>
       <div>
-        <label className="label" htmlFor="password">Contraseña</label>
-        <input className="input" id="password" name="password" type="password" autoComplete="current-password" required />
+        <label className="etiqueta mb-1.5" htmlFor="password">Contraseña</label>
+        <input className="campo" id="password" name="password" type="password" autoComplete="current-password" required />
       </div>
-      {state?.error && <p className="text-sm text-red-700">{state.error}</p>}
-      <button className="btn" disabled={pending}>{pending ? "Ingresando…" : "Ingresar"}</button>
+      {state?.error && <p role="alert" className="rounded-[10px] bg-rojo-claro px-3 py-2.5 text-sm text-[#8E1526]">{state.error}</p>}
+      <button className="btn w-full" disabled={pending}>{pending ? "Ingresando…" : "Ingresar"}</button>
     </form>
   );
 }
