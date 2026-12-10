@@ -44,3 +44,4 @@ Estados posibles: Pendiente · En curso · Listo
 ## Registro
 
 - 2026-12-10 · Bloques identificados a partir del diagrama.
+- 2026-12-10 · Bloque 0: PR de prueba para la tarea programada.
