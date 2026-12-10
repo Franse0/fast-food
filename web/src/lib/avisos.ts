@@ -1,10 +1,9 @@
-// Avisos al cliente en cada cambio de estado (bloque 8). Se guardan en Notification y los manda
-// enviarAvisos() (cron cada minuto) por WhatsApp Cloud API o por mail (Resend), si están configurados.
-// Sin configurar, esperan: el cliente igual ve el estado en su link de seguimiento.
+// Avisos al cliente en cada cambio de estado. Los manda el local desde su propio WhatsApp: la app le arma
+// el mensaje y un botón que lo abre (comunicación directa con su cliente, sin plantillas pagas de Meta).
+// La plataforma solo manda mails (recuperar clave) por Resend, con enviarAvisos() (cron cada minuto).
 import { db } from "./db";
 
 export const TEXTO_AVISO: Record<string, string> = {
-  "order:PAID": "Recibimos tu pago. El local ya tiene tu pedido.",
   "order:PREPARING": "Tu pedido está en cocina.",
   "order:READY": "¡Tu pedido está listo para retirar!",
   "order:REJECTED": "El local rechazó tu pedido. Te devolvemos la plata.",
@@ -23,18 +22,19 @@ export function telefonoWhatsApp(tel: string) {
   return `549${d}`;
 }
 
-export async function avisarCliente(entity: "order" | "reservation", id: string, estado: string) {
+type ConLocal = { publicToken: string; customerPhone: string; restaurant: { name: string } };
+
+// El texto que el local le manda al cliente para este estado (null si no hace falta avisar).
+export function mensajeAviso(entity: "order" | "reservation", x: ConLocal, estado: string) {
   const texto = TEXTO_AVISO[`${entity}:${estado}`];
   if (!texto) return null;
-  const x =
-    entity === "order"
-      ? await db.order.findUnique({ where: { id }, include: { restaurant: true } })
-      : await db.reservation.findUnique({ where: { id }, include: { restaurant: true } });
-  if (!x) return null;
-  const link = `${appUrl()}/${entity === "order" ? "p" : "r"}/${x.publicToken}`;
-  const text = `${x.restaurant.name}: ${texto} ${link}`;
-  await db.notification.create({ data: { channel: "WHATSAPP", to: telefonoWhatsApp(x.customerPhone), text, entity, entityId: id } });
-  return text;
+  return `${x.restaurant.name}: ${texto} ${appUrl()}/${entity === "order" ? "p" : "r"}/${x.publicToken}`;
+}
+
+// Link que abre el WhatsApp del local con el mensaje ya escrito para el cliente.
+export function linkAviso(entity: "order" | "reservation", x: ConLocal, estado: string) {
+  const m = mensajeAviso(entity, x, estado);
+  return m ? `https://wa.me/${telefonoWhatsApp(x.customerPhone)}?text=${encodeURIComponent(m)}` : null;
 }
 
 export function encolarMail(to: string, subject: string, text: string) {
@@ -44,18 +44,7 @@ export function encolarMail(to: string, subject: string, text: string) {
 const MAX_INTENTOS = 3;
 const VIGENCIA_MS = 2 * 3_600_000; // un aviso de hace más de 2 horas ya no sirve
 
-async function mandar(n: { channel: string; to: string; subject: string | null; text: string }): Promise<"ok" | "sin_config" | "error"> {
-  if (n.channel === "WHATSAPP") {
-    const token = process.env.WHATSAPP_TOKEN;
-    const phoneId = process.env.WHATSAPP_PHONE_ID;
-    if (!token || !phoneId) return "sin_config";
-    const res = await fetch(`https://graph.facebook.com/v21.0/${phoneId}/messages`, {
-      method: "POST",
-      headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ messaging_product: "whatsapp", to: n.to, type: "text", text: { body: n.text } }),
-    });
-    return res.ok ? "ok" : "error";
-  }
+async function mandar(n: { to: string; subject: string | null; text: string }): Promise<"ok" | "sin_config" | "error"> {
   const key = process.env.RESEND_API_KEY;
   const from = process.env.MAIL_FROM;
   if (!key || !from) return "sin_config";
@@ -72,7 +61,7 @@ export async function enviarAvisos(ahora = new Date()) {
     where: { status: "PENDING", createdAt: { lt: new Date(ahora.getTime() - VIGENCIA_MS) } },
     data: { status: "FAILED", error: "Venció sin mandarse" },
   });
-  const pendientes = await db.notification.findMany({ where: { status: "PENDING" }, orderBy: { createdAt: "asc" }, take: 50 });
+  const pendientes = await db.notification.findMany({ where: { status: "PENDING", channel: "EMAIL" }, orderBy: { createdAt: "asc" }, take: 50 });
   const r = { enviados: 0, fallidos: 0, sinConfigurar: 0 };
   for (const n of pendientes) {
     let res: Awaited<ReturnType<typeof mandar>>;

@@ -4,7 +4,6 @@ import { z } from "zod";
 import { db } from "./db";
 import { leerHorarios } from "./local-service";
 import { registrarCambio } from "./dia-service";
-import { avisarCliente } from "./avisos";
 
 type Err = { error: string };
 const err = (error: string): Err => ({ error });
@@ -108,6 +107,5 @@ export async function acreditarPago(orderId: string, pago: { aprobado: boolean; 
   if (cambio.count === 0) return { ok: "Ya estaba acreditado." };
   await db.payment.create({ data: { restaurantId: o.restaurantId, kind: "ORDER", refId: o.id, amount: o.total, method: pago.method, providerId: pago.providerId } });
   await registrarCambio("order", o.id, o.status, "PAID", null);
-  await avisarCliente("order", o.id, "PAID");
   return { ok: "Pago acreditado." };
 }

@@ -1,4 +1,5 @@
-import { telefonoWhatsApp } from "@/lib/avisos";
+import { telefonoWhatsApp, linkAviso } from "@/lib/avisos";
+import { BotonWhatsApp } from "@/components/boton-whatsapp";
 import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
 import { requireLocal } from "@/lib/session";
@@ -23,6 +24,7 @@ export default async function PedidoPage({ params }: PageProps<"/local/pedidos/[
   const sig = (PASOS_PEDIDO[o.status] ?? []).find((s) => s !== "REJECTED");
   const sePuedeRechazar = PASOS_PEDIDO[o.status]?.includes("REJECTED");
   const activo = ["PAID", "PREPARING"].includes(o.status);
+  const aviso = linkAviso("order", { ...o, restaurant: r }, o.status);
 
   return (
     <>
@@ -48,6 +50,8 @@ export default async function PedidoPage({ params }: PageProps<"/local/pedidos/[
         <p className="punteada flex justify-between pt-3 font-display text-xl font-extrabold"><span>Total pagado</span><span>{pesos(o.total)}</span></p>
         {o.status === "REJECTED" && <p className="rounded-[10px] bg-rojo-claro px-3 py-2.5 text-sm text-[#8E1526]">Rechazado: {o.rejectReason}. Se devolvió el pago.</p>}
       </section>
+
+      {aviso && <BotonWhatsApp href={aviso}>{o.status === "READY" ? "Avisarle que está listo" : "Avisarle por WhatsApp"}</BotonWhatsApp>}
 
       {sig && BOTON[sig] && (
         <ActionForm action={moverPedido} submitLabel={BOTON[sig]} buttonFull buttonClass={sig === "PREPARING" ? "btn border-verde bg-verde min-h-13 text-base" : "btn min-h-13 text-base"} className="flex flex-col gap-2">

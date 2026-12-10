@@ -1,3 +1,5 @@
+import { linkAviso } from "@/lib/avisos";
+import { BotonWhatsApp } from "@/components/boton-whatsapp";
 import Link from "next/link";
 import { db } from "@/lib/db";
 import { requireLocal } from "@/lib/session";
@@ -86,6 +88,7 @@ export default async function PedidosPage({ searchParams }: PageProps<"/local/pe
                 ))}
               </ul>
               {o.notes && <p className="rounded-[10px] bg-mostaza-claro px-3 py-2 text-sm">Nota: {o.notes}</p>}
+              {o.status === "READY" && <BotonWhatsApp href={linkAviso("order", { ...o, restaurant: r }, "READY")!}>Avisarle que está listo</BotonWhatsApp>}
               {v && (
                 <ActionForm action={moverPedido} submitLabel={v.boton} buttonFull buttonClass={v.estado === "PAID" ? "btn border-verde bg-verde" : "btn"} className="flex flex-col gap-2">
                   <input type="hidden" name="id" value={o.id} />

@@ -4,7 +4,6 @@ import { z } from "zod";
 import { db } from "./db";
 import { PASOS_PEDIDO, PASOS_RESERVA, ESTADO_PEDIDO, ESTADO_RESERVA, puedePasar } from "./estados";
 import { devolverPagos } from "./pagos";
-import { avisarCliente } from "./avisos";
 import { comisionEfectiva } from "./admin-service";
 
 type Err = { error: string };
@@ -37,7 +36,6 @@ export async function moverPedido(
   });
   await registrarCambio("order", o.id, o.status, to, actorId, reason ?? (minutes ? `${minutes} min` : null));
   if (to === "REJECTED") await devolverPagos(o.id);
-  await avisarCliente("order", o.id, to);
   return { ok: `Pedido ${o.number}: ${ESTADO_PEDIDO[to].toLowerCase()}.` };
 }
 
@@ -73,7 +71,6 @@ export async function moverReserva(
   await registrarCambio("reservation", r.id, r.status, to, actorId, reason);
   // D2: si rechaza o cancela el local, se devuelve la seña. Si no vino, queda para el local.
   if (to === "REJECTED" || to === "CANCELLED") await devolverPagos(r.id);
-  await avisarCliente("reservation", r.id, to);
   return { ok: `Reserva de ${r.customerName}: ${ESTADO_RESERVA[to].toLowerCase()}.` };
 }
 
