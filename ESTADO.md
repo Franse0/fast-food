@@ -227,6 +227,43 @@ Una función por línea. Entre corchetes, los otros bloques que la comparten.
 - Seña se descuenta de la cuenta o queda para el local si no vino (P3) [2, 7]
 - Tolerancia de demora antes de liberar la mesa [1, 2]
 
+### Bloque 5 · Hacerse socio
+
+**Conocer**
+
+- Ver qué locales tienen programa de socios [1, 3]
+- Ver beneficios y condiciones de un local [1]
+- Ver precio y frecuencia de la suscripción (P4) [1]
+
+**Alta**
+
+- Crear usuario o iniciar sesión [7]
+- Aceptar términos del programa
+- Pagar la suscripción si corresponde [7]
+- Débito automático y renovación [7]
+- Aviso de bienvenida con sus beneficios [7]
+
+**Usar**
+
+- Carnet o código de socio en la app (QR o número) para validar en el local (P5) [2]
+- Ver beneficios disponibles y usados
+- Aplicar beneficio en pedidos y reservas [3, 4]
+- Aviso de beneficios nuevos o promociones del local [7]
+
+**Gestionar**
+
+- Ver mis membresías (puede ser socio de varios locales)
+- Cambiar medio de pago [7]
+- Cancelar la suscripción [7]
+- Aviso de pago fallido y de vencimiento [7]
+
+**Del lado del local**
+
+- Lista de socios con estado (activo, vencido, cancelado) [2]
+- Validar socio y registrar uso de beneficio [2]
+- Ver altas, bajas e ingresos por suscripciones [2]
+- Enviar novedades a los socios [7]
+
 ## Preguntas abiertas
 
 | # | Pregunta | Bloque | Respuesta |
