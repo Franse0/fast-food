@@ -12,7 +12,7 @@ Entre corchetes, los otros bloques que comparten la función.
 | 2 | Día a día del local | En curso | Panel de pedidos: ver los entrantes [3] · Pasar pedido a En preparación y a Listo [3, 6] · Rechazar pedido y devolver el pago [3, 6, 7] · Panel de pagos: cobros recibidos por pedido, seña y suscripción [7] · Panel de reservas: ver las del día [4] · Confirmar o rechazar reserva [4, 6] · Marcar llegó / no vino [4, 6] · Aviso al cliente en cada cambio [7] |
 | 3 | Pedido para retirar | En curso | Lista de locales publicados [1, 4, 5] · Ver carta y precios de un local [1] · Armar el pedido (carrito) · Pagar el pedido [7] · Reintentar si el pago falla [7] · Seguir el estado del pedido [6] · Aviso de pedido listo [2, 7] · Devolución si el local rechaza [2, 7] · Marcar retirado [2, 6] |
 | 4 | Reserva | En curso | Elegir local [1, 3, 5] · Elegir día, hora y cantidad de personas · Ver disponibilidad según mesas cargadas [1] · Sugerir otros horarios si no hay mesa · Pagar seña si el local la pide [1, 7] · Confirmación o rechazo del local con aviso [2, 7] · Devolución de seña si rechaza [2, 7] · Cancelar la reserva [6] · Llegó / no vino [2, 6] |
-| 5 | Hacerse socio | Pendiente | — |
+| 5 | Hacerse socio | En curso | Elegir local [1, 3, 4] · Ver beneficios del local [1] · Crear usuario o iniciar sesión [7] · Suscribirse [7] · Usar beneficios en el local · Comprobar que alguien es socio · Lista de socios para el local [2] |
 | 6 | Estados del pedido y de la reserva | Pendiente | — |
 | 7 | Piezas compartidas (pagos, avisos, usuarios) | Pendiente | — |
 
@@ -50,3 +50,4 @@ Entre corchetes, los otros bloques que comparten la función.
 - 2026-12-10 · Bloque 2 (Día a día del local) en curso: funciones identificadas. Preguntas abiertas: P7.
 - 2026-12-10 · Bloque 3 (Pedido para retirar) en curso: funciones identificadas. Preguntas abiertas: P1.
 - 2026-12-10 · Bloque 4 (Reserva) en curso: funciones identificadas. Preguntas abiertas: P2, P3.
+- 2026-12-10 · Bloque 5 (Hacerse socio) en curso: funciones identificadas. Preguntas abiertas: P4, P5.
