@@ -1,0 +1,91 @@
+// Modelo de datos. En desarrollo usa SQLite; para producción se cambia el provider a postgresql.
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// Jerarquía: administrador de la plataforma → locales (cada uno con su dueño) → clientes de cada local.
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  name         String
+  phone        String?
+  passwordHash String
+  role         String // ADMIN | OWNER | CUSTOMER
+  active       Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  sessions          Session[]
+  ownedRestaurants  Restaurant[]         @relation("RestaurantOwner")
+  soldRestaurants   Restaurant[]         @relation("RestaurantSeller")
+  customerOf        RestaurantCustomer[]
+  activities        ActivityLog[]
+}
+
+model Session {
+  id        String   @id // hash del token
+  userId    String
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model Restaurant {
+  id             String   @id @default(cuid())
+  name           String
+  slug           String   @unique
+  status         String   @default("DRAFT") // DRAFT | PUBLISHED | PAUSED
+  pauseReason    String?
+  address        String?
+  phone          String?
+  description    String?
+  // Comisión propia del local en %. Si es null, se usa la comisión general de la plataforma.
+  commissionPct  Float?
+  internalNotes  String?
+  ownerId        String
+  soldById       String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  owner     User                 @relation("RestaurantOwner", fields: [ownerId], references: [id])
+  soldBy    User?                @relation("RestaurantSeller", fields: [soldById], references: [id])
+  customers RestaurantCustomer[]
+
+  @@index([ownerId])
+}
+
+// Cliente asociado a un local (pide, reserva o es socio). Lo llenan los bloques de cliente.
+model RestaurantCustomer {
+  restaurantId String
+  userId       String
+  createdAt    DateTime   @default(now())
+  restaurant   Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  user         User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([restaurantId, userId])
+}
+
+model PlatformSetting {
+  key   String @id
+  value String
+}
+
+model ActivityLog {
+  id        String   @id @default(cuid())
+  actorId   String?
+  action    String
+  entity    String
+  entityId  String?
+  detail    String?
+  createdAt DateTime @default(now())
+  actor     User?    @relation(fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([createdAt])
+}

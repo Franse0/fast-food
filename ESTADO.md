@@ -8,7 +8,7 @@ Entre corchetes, los otros bloques que comparten la función.
 
 | # | Bloque | Estado | Funciones identificadas |
 |---|--------|--------|-------------------------|
-| 1 | Panel de administrador | Plan cerrado, falta implementar | Acceso de administradores [8] · Alta y gestión de locales [2] · Usuarios [8] · Pagos y comisiones [8] · Reportes [3] · Soporte |
+| 1 | Panel de administrador | En curso (código en web/) | Acceso de administradores [8] · Alta y gestión de locales [2] · Usuarios [8] · Pagos y comisiones [8] · Reportes [3] · Soporte |
 | 2 | Alta del local | Plan cerrado, falta implementar | Registro del local (cuenta y datos) [8] · Carga de carta y precios · Carga de mesas [5] · Beneficios para socios [6] · Seña sí/no y monto [5] · Conectar cuenta de cobro [8] · Publicar el local (visible en la app) [4, 5, 6] |
 | 3 | Día a día del local | Plan cerrado, falta implementar | Panel de pedidos: ver los entrantes [4] · Pasar pedido a En preparación y a Listo [4, 7] · Rechazar pedido y devolver el pago [4, 7, 8] · Panel de pagos: cobros recibidos por pedido, seña y suscripción [8] · Panel de reservas: ver las del día [5] · Confirmar o rechazar reserva [5, 7] · Marcar llegó / no vino [5, 7] · Aviso al cliente en cada cambio [8] |
 | 4 | Pedido para retirar | Plan cerrado, falta implementar | Lista de locales publicados [2, 5, 6] · Ver carta y precios de un local [2] · Armar el pedido (carrito) · Pagar el pedido [8] · Reintentar si el pago falla [8] · Seguir el estado del pedido [7] · Aviso de pedido listo [3, 8] · Devolución si el local rechaza [3, 8] · Marcar retirado [3, 7] |
@@ -405,6 +405,7 @@ Base: el repo `cobrada` (Franse0), que ya cobra con Mercado Pago en nombre de ca
 - D4 · El socio se valida con una credencial QR en la app; el local la escanea o busca el código (P5).
 - D5 · La plata le llega al local por Mercado Pago o transferencia (P7).
 - D6 · El local se publica directo, sin revisión previa: se venden en persona y ya se los conoce (P6).
+- D7 · Por ahora un local por dueño. Varios locales por dueño queda para más adelante.
 
 ## Registro
 
@@ -423,3 +424,5 @@ Base: el repo `cobrada` (Franse0), que ya cobra con Mercado Pago en nombre de ca
 - 2026-12-10 · Se suma el Panel de administrador como bloque 1, a pedido de Francisco: es la primera parte. Los demás bloques corren un número (Alta del local pasa a 2, …, Piezas compartidas a 8). Las líneas anteriores del registro usan la numeración vieja.
 - 2026-12-10 · Pagos del bloque 8 revisados contra `cobrada`: se reutiliza la conexión OAuth, los tokens cifrados, la renovación, los webhooks, la idempotencia y el desglose; es nuevo el cobro online con Checkout Pro, la comisión, las devoluciones, la suscripción de socio y la transferencia.
 - 2026-12-10 · Un local por dueño por ahora; varios locales por dueño queda para más adelante. La comisión de la plataforma no se descuenta en cada pago: se calcula en el resumen del día.
+- 2026-12-10 · Bloque 1 (Panel de administrador) en código: Next.js 16 + Prisma (SQLite en desarrollo) en `web/`. Pagos y reportes de pedidos, reservas y socios quedan para cuando existan esos bloques.
+- 2026-12-10 · Maquetas de las tres caras (admin, cliente y local) en el estilo "Comanda", pensadas para celular. Bloque 1 con pruebas (`npm test` en `web/`): reglas en `src/lib/admin-service.ts`, publicar pide dirección, teléfono y dueño activo, pausar pide motivo. Pantallas del panel rehechas con ese estilo.

@@ -1,0 +1,37 @@
+# Fast food · web
+
+App de los locales gastronómicos. Por ahora tiene el **bloque 1: Panel de administrador** (ver `ESTADO.md` en la raíz).
+
+## Stack
+
+- Next.js 16 (App Router, Server Actions) + TypeScript + Tailwind
+- Prisma 6. En desarrollo usa SQLite; para producción se cambia el `provider` a `postgresql`.
+- Sesiones propias: cookie httpOnly con token aleatorio y la sesión guardada en la base (hash del token). Contraseñas con bcrypt.
+
+## Arrancar en local
+
+```bash
+cd web
+npm install
+cp .env.example .env
+npx prisma migrate dev
+npm run crear-admin -- tu@email.com "Tu nombre" "una-clave-de-8+"
+npm run dev
+```
+
+Entrá a http://localhost:3000/ingresar con ese usuario. Está pensada para el celular.
+
+Pruebas: `npm test` (usan su propia base, `prisma/test.db`). Las reglas del panel están en `src/lib/admin-service.ts`.
+
+## Qué hay
+
+- `/ingresar`: ingreso y salida.
+- `/admin`: resumen de locales y usuarios.
+- `/admin/locales`: lista con búsqueda y filtro por estado; alta de un local con su dueño (contraseña temporal); ficha para editar datos, publicar (pide dirección, teléfono y dueño activo), pausar con motivo obligatorio, comisión propia, notas internas, resetear la clave del dueño y ver la actividad.
+- `/admin/usuarios`: buscar, filtrar por tipo, bloquear o reactivar, resetear clave de dueños.
+- `/admin/mas`: comisiones, administradores, actividad y salir.
+- `/admin/comisiones`: comisión general y locales con comisión propia.
+- `/admin/administradores`: sumar administradores.
+- `/admin/actividad`: registro de quién hizo qué.
+
+Jerarquía: administrador → locales (un dueño por local, por ahora) → clientes de cada local.
