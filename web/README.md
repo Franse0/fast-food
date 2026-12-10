@@ -34,4 +34,7 @@ Pruebas: `npm test` (usan su propia base, `prisma/test.db`). Las reglas del pane
 - `/admin/administradores`: sumar administradores.
 - `/admin/actividad`: registro de quién hizo qué.
 
+- `/clave`: quien entra con clave temporal elige la suya.
+- `/local`: el dueño (o encargado) arma su local: datos y horarios, carta con stock y aumento en lote, mesas y seña, club de socios, cuenta de cobro (Mercado Pago o transferencia) y equipo (encargado, cocina, caja). Se publica solo cuando tiene datos, carta, horarios y cobro.
+
 Jerarquía: administrador → locales (un dueño por local, por ahora) → clientes de cada local.

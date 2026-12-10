@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { verifyPassword } from "@/lib/passwords";
-import { createSession, deleteSession } from "@/lib/session";
+import { createSession, deleteSession, inicioDe } from "@/lib/session";
 import { logActivity } from "@/lib/activity";
 
 export type LoginState = { error?: string } | undefined;
@@ -28,7 +28,7 @@ export async function login(_: LoginState, formData: FormData): Promise<LoginSta
 
   await createSession(user.id);
   await logActivity({ actorId: user.id, action: "ingresar", entity: "usuario", entityId: user.id });
-  redirect(user.role === "ADMIN" ? "/admin" : "/");
+  redirect(inicioDe(user));
 }
 
 export async function logout() {
