@@ -6,7 +6,7 @@ import { ActionForm } from "@/components/action-form";
 import { Sello } from "@/components/sello";
 import { resetPassword, setUserActive } from "../actions";
 
-const ROL_CORTO: Record<string, string> = { ADMIN: "Admins", OWNER: "Dueños", CUSTOMER: "Clientes" };
+const ROL_CORTO: Record<string, string> = { ADMIN: "Admins", OWNER: "Dueños", STAFF: "Equipos", CUSTOMER: "Clientes" };
 
 export default async function UsuariosPage({ searchParams }: PageProps<"/admin/usuarios">) {
   const admin = await requireAdmin();

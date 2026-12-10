@@ -54,7 +54,7 @@ export function ActionForm({
           <span>{state.ok}</span>
           <span className="text-gris">Contraseña temporal</span>
           <strong className="font-display text-2xl font-extrabold tracking-wider">{state.tempPassword}</strong>
-          <span>Pasásela al dueño. No se vuelve a mostrar.</span>
+          <span>Pasásela a esa persona. No se vuelve a mostrar.</span>
           <a
             className="btn-claro w-full"
             target="_blank"

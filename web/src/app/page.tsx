@@ -1,10 +1,10 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { getCurrentUser } from "@/lib/session";
+import { getCurrentUser, inicioDe } from "@/lib/session";
 
 export default async function Home() {
   const user = await getCurrentUser();
-  if (user?.role === "ADMIN") redirect("/admin");
+  if (user && inicioDe(user) !== "/") redirect(inicioDe(user));
   return (
     <main className="flex flex-1 flex-col bg-mostaza">
       <div className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-end gap-5 p-5 pb-10 sm:justify-center">

@@ -48,3 +48,36 @@ export async function requireAdmin() {
   if (user.role !== "ADMIN") redirect("/");
   return user;
 }
+
+// Adónde va cada usuario al entrar.
+export function inicioDe(user: { role: string; mustChangePassword: boolean }) {
+  if (user.mustChangePassword) return "/clave";
+  if (user.role === "ADMIN") return "/admin";
+  if (user.role === "OWNER" || user.role === "STAFF") return "/local";
+  return "/";
+}
+
+export type RolLocal = "OWNER" | "MANAGER" | "KITCHEN" | "CASHIER";
+
+// Corta si quien llama no es dueño o empleado de un local. Devuelve el local y su rol.
+// gestion = true: solo dueño o encargado (configurar el local).
+export async function requireLocal({ gestion = true }: { gestion?: boolean } = {}) {
+  const user = await getCurrentUser();
+  if (!user) redirect("/ingresar");
+  if (user.mustChangePassword) redirect("/clave");
+  let restaurant;
+  let rol: RolLocal;
+  if (user.role === "OWNER") {
+    restaurant = await db.restaurant.findFirst({ where: { ownerId: user.id } });
+    rol = "OWNER";
+  } else if (user.role === "STAFF") {
+    const s = await db.restaurantStaff.findFirst({ where: { userId: user.id }, include: { restaurant: true } });
+    restaurant = s?.restaurant;
+    rol = (s?.role ?? "CASHIER") as RolLocal;
+  } else {
+    redirect(inicioDe(user));
+  }
+  if (!restaurant) redirect("/");
+  if (gestion && rol !== "OWNER" && rol !== "MANAGER") redirect("/local");
+  return { user, restaurant, rol };
+}

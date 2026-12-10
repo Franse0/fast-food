@@ -1,10 +1,10 @@
 import { redirect } from "next/navigation";
-import { getCurrentUser } from "@/lib/session";
+import { getCurrentUser, inicioDe } from "@/lib/session";
 import { LoginForm } from "./login-form";
 
 export default async function IngresarPage() {
   const user = await getCurrentUser();
-  if (user) redirect(user.role === "ADMIN" ? "/admin" : "/");
+  if (user) redirect(inicioDe(user));
   return (
     <main className="flex flex-1 flex-col bg-mostaza">
       <div className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-end gap-6 p-5 pb-10 sm:justify-center">
