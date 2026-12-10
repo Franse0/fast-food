@@ -47,6 +47,7 @@ Pruebas: `npm test` (usan su propia base, `prisma/test.db`). Las reglas del pane
 - `/p/<token>`: seguimiento del pedido en vivo, con el número para retirar y reintento si el pago falla.
 - `/l/<local>/reservar`: día, hora y personas; si no hay mesa sugiere otros horarios; seña si el local la pide. `/r/<token>`: estado de la reserva y cancelar (si cancela el cliente, la seña queda para el local).
 - Club de socios: `/l/<local>/socio` (cuenta de cliente en `/cuenta/crear`), `/socio` con la credencial QR, y `/local/socios` para que el local escanee o busque el código y registre beneficios.
+- Vencimientos: `POST /api/cron/vencimientos` cada 5 minutos (mismo header). Reserva pendiente sin respuesta a la hora: se rechaza y devuelve la seña; seña sin pagar en 30 min: se cancela; confirmada sin Llegó 30 min después: No vino; pedido sin pagar en 1 hora: pago fallido.
 - Renovación mensual: `POST /api/cron/renovar` con `Authorization: Bearer $CRON_SECRET`, una vez por día.
 - Pagos: hasta que esté Mercado Pago (bloque 8), fuera de producción se usa un pago simulado (`/pago/simulado/...`). En producción se puede forzar con `PAGOS_SIMULADOS=1`.
 
