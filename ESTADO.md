@@ -9,7 +9,7 @@ Entre corchetes, los otros bloques que comparten la función.
 | # | Bloque | Estado | Funciones identificadas |
 |---|--------|--------|-------------------------|
 | 1 | Alta del local | En curso | Registro del local (cuenta y datos) [7] · Carga de carta y precios · Carga de mesas [4] · Beneficios para socios [5] · Seña sí/no y monto [4] · Conectar cuenta de cobro [7] · Publicar el local (visible en la app) [3, 4, 5] |
-| 2 | Día a día del local | Pendiente | — |
+| 2 | Día a día del local | En curso | Panel de pedidos: ver los entrantes [3] · Pasar pedido a En preparación y a Listo [3, 6] · Rechazar pedido y devolver el pago [3, 6, 7] · Panel de pagos: cobros recibidos por pedido, seña y suscripción [7] · Panel de reservas: ver las del día [4] · Confirmar o rechazar reserva [4, 6] · Marcar llegó / no vino [4, 6] · Aviso al cliente en cada cambio [7] |
 | 3 | Pedido para retirar | Pendiente | — |
 | 4 | Reserva | Pendiente | — |
 | 5 | Hacerse socio | Pendiente | — |
@@ -90,6 +90,56 @@ Una función por línea. Entre corchetes, los otros bloques que la comparten.
 - Enviar a revisión o publicar directo (según P6)
 - Publicar, despublicar o pausar el local [3, 4, 5]
 
+### Bloque 2 · Día a día del local
+
+**Panel de pedidos**
+
+- Ver pedidos entrantes en tiempo real con sonido de alerta [3]
+- Ver detalle del pedido: productos, opciones, notas, cliente, hora de retiro [3]
+- Aceptar y pasar a En preparación [3, 6]
+- Ajustar el tiempo estimado de un pedido [3]
+- Marcar Listo, dispara aviso al cliente [3, 6, 7]
+- Marcar Retirado [3, 6]
+- Rechazar con motivo, dispara devolución [3, 6, 7]
+- Imprimir comanda o ticket
+- Filtrar por estado y buscar por número o cliente
+- Pausar pedidos o marcar productos sin stock en el momento [1, 3]
+
+**Panel de reservas**
+
+- Ver reservas del día y agenda por fecha [4]
+- Vista de mesas ocupadas por turno [4]
+- Confirmar o rechazar reservas pendientes, con motivo [4, 6]
+- Asignar o cambiar la mesa de una reserva [4]
+- Cargar reservas a mano (por teléfono o en el local) [4]
+- Marcar Llegó o No vino [4, 6]
+- Cancelar una reserva desde el local, con devolución de seña [4, 6, 7]
+- Ver notas del cliente (cumpleaños, silla de bebé)
+
+**Panel de pagos**
+
+- Ver cobros por pedido, seña y suscripción [7]
+- Ver devoluciones hechas [7]
+- Ver saldo y próximas liquidaciones [7]
+- Exportar movimientos (CSV o Excel)
+- Cierre de caja del día
+
+**Socios en el local**
+
+- Buscar y validar un socio en el mostrador [5]
+- Registrar el uso de un beneficio [5]
+
+**Reportes**
+
+- Ventas por día, semana y mes
+- Productos más vendidos
+- Ocupación de reservas y tasa de no vino
+- Cantidad de socios activos [5]
+
+**Equipo**
+
+- Ver qué hizo cada empleado (quién aceptó, rechazó, marcó) [7]
+
 ## Preguntas abiertas
 
 | # | Pregunta | Bloque | Respuesta |
@@ -111,3 +161,4 @@ Una función por línea. Entre corchetes, los otros bloques que la comparten.
 - 2026-12-10 · Bloques identificados a partir del diagrama.
 - 2026-12-10 · Bloque 0: PR de prueba para la tarea programada.
 - 2026-12-10 · Bloque 1 (Alta del local) en curso: funciones identificadas. Pregunta abierta: P6.
+- 2026-12-10 · Bloque 2 (Día a día del local) en curso: funciones identificadas. Preguntas abiertas: P7.
