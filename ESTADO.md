@@ -1,0 +1,46 @@
+# Hoja de estado · App gastronómica
+
+Fuente: diagrama "Flujos de la web app para locales gastronómicos" (10 dic 2026).
+Estados posibles: Pendiente · En curso · Listo
+
+## Bloques
+
+| # | Bloque | Estado | Funciones identificadas |
+|---|--------|--------|-------------------------|
+| 1 | Alta del local | Pendiente | — |
+| 2 | Día a día del local | Pendiente | — |
+| 3 | Pedido para retirar | Pendiente | — |
+| 4 | Reserva | Pendiente | — |
+| 5 | Hacerse socio | Pendiente | — |
+| 6 | Estados del pedido y de la reserva | Pendiente | — |
+| 7 | Piezas compartidas (pagos, avisos, usuarios) | Pendiente | — |
+
+## Qué dice el diagrama de cada bloque
+
+1. **Alta del local** (local): se registra → carga carta y precios → carga mesas → arma beneficios para socios → queda visible en la app. Propuestas: definir si pide seña; conectar una cuenta para cobrar.
+2. **Día a día del local** (local): panel de pedidos (los ve, prepara, marca listos, puede rechazar), panel de pagos, panel de reservas (las ve, confirma o rechaza, marca llegó / no vino).
+3. **Pedido para retirar** (cliente, 6 pasos): ve locales → abre carta → arma pedido y paga → local recibe y prepara → local marca listo y llega aviso → cliente retira. Si el pago falla, reintenta; si el local rechaza, se devuelve el pago.
+4. **Reserva** (cliente, 5 pasos): elige local → día, hora y personas (si no hay mesa, otros horarios) → paga seña si el local la pide → local confirma (aviso) o rechaza (devuelve seña) → local marca llegó / no vino.
+5. **Hacerse socio** (cliente, 4 pasos): elige local → ve beneficios → crea usuario (o inicia sesión) → se suscribe. Propuestas: usa beneficios en el local; el local ve su lista de socios.
+6. **Estados**: Pedido: Pagado → En preparación → Listo → Retirado (o Rechazado). Reserva: Pendiente → Confirmada → Llegó / No vino (o Rechazada / Cancelada).
+7. **Piezas compartidas**: pagos (pedido, seña, suscripción), avisos al cliente, usuarios.
+
+## Preguntas abiertas
+
+| # | Pregunta | Bloque | Respuesta |
+|---|----------|--------|-----------|
+| P1 | ¿Hace falta cuenta para pedir? | 3 | — |
+| P2 | Si cancela antes de ir, ¿se devuelve la seña? | 4 | — |
+| P3 | Si no vino, ¿el local se queda con la seña? | 4 | — |
+| P4 | ¿La suscripción se paga? ¿Cada cuánto? | 5 | — |
+| P5 | ¿Cómo comprueba el local que alguien es socio? | 5 | — |
+| P6 | ¿Alguien revisa al local antes de publicarlo? | 1 | — |
+| P7 | ¿Cuándo y cómo le llega la plata al local? | 2 | — |
+
+## Decisiones
+
+(ninguna todavía)
+
+## Registro
+
+- 2026-12-10 · Bloques identificados a partir del diagrama.
