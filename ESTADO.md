@@ -187,6 +187,46 @@ Una función por línea. Entre corchetes, los otros bloques que la comparten.
 - Repetir un pedido anterior
 - Calificar el pedido (opcional, a definir)
 
+### Bloque 4 · Reserva
+
+**Elegir**
+
+- Elegir local desde el listado o la ficha [1, 3]
+- Elegir día en calendario (respeta anticipación mínima y máxima) [1]
+- Elegir cantidad de personas [1]
+- Ver horarios disponibles según mesas y turnos [1]
+- Si no hay lugar, sugerir otros horarios o días
+- Elegir sector si el local lo ofrece (salón, vereda) [1]
+- Nota para el local (ocasión, necesidades)
+
+**Datos y seña**
+
+- Nombre, teléfono y email del que reserva [7]
+- Mostrar política de seña y cancelación antes de pagar [1]
+- Pagar seña si el local la pide [1, 7]
+- Reintentar si el pago de la seña falla [7]
+- Aplicar beneficio de socio (ej. sin seña o prioridad) [5]
+
+**Confirmación**
+
+- Reserva queda Pendiente hasta que el local responda [2, 6]
+- Confirmación automática opcional del local [1, 2]
+- Aviso de confirmación o rechazo [2, 7]
+- Devolución de seña si el local rechaza [2, 7]
+
+**Antes de ir**
+
+- Recordatorio el día de la reserva [7]
+- Ver mis reservas [7]
+- Modificar día, hora o personas (sujeto a disponibilidad)
+- Cancelar con o sin devolución según política (P2) [6, 7]
+
+**El día**
+
+- Local marca Llegó o No vino [2, 6]
+- Seña se descuenta de la cuenta o queda para el local si no vino (P3) [2, 7]
+- Tolerancia de demora antes de liberar la mesa [1, 2]
+
 ## Preguntas abiertas
 
 | # | Pregunta | Bloque | Respuesta |
