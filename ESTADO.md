@@ -34,7 +34,9 @@ Una función por línea. Entre corchetes, los otros bloques que la comparten.
 
 ### Bloque 1 · Panel de administrador
 
-**Jerarquía de usuarios:** administrador de la plataforma (Francisco y su equipo) → locales, cada uno asociado a su dueño → clientes, asociados a cada local donde piden, reservan o son socios. Cada nivel ve y gestiona solo lo que tiene debajo.
+**Jerarquía de usuarios:** administrador de la plataforma (Francisco y su equipo) → dueños → locales de cada dueño (uno o varios) → clientes, asociados a cada local donde piden, reservan o son socios. Cada nivel ve y gestiona solo lo que tiene debajo.
+
+**Dueño con varios locales (modelo de `cobrada`):** el dueño es una ficha propia (nombre, teléfono, usuario, contraseña, estado y la conexión de Mercado Pago), y cada local apunta a su dueño. El dueño entra con un solo usuario y contraseña a todos sus locales y elige en cuál trabajar. Mercado Pago se conecta una vez por dueño y lo comparten sus locales; una cuenta de Mercado Pago es de un solo dueño. Los empleados (encargado, cocina, caja) son de cada local.
 
 **Acceso**
 
@@ -44,10 +46,14 @@ Una función por línea. Entre corchetes, los otros bloques que la comparten.
 
 **Locales**
 
-- Dar de alta un local vendido en persona y crearle el usuario dueño [2]
+- Dar de alta un dueño con su primer local (datos del dueño y del local) [2]
+- Sumarle otro local a un dueño que ya existe: nace con su mismo usuario y, si ya conectó Mercado Pago, conectado [2]
+- Ver la lista agrupada por dueño: con un local, el local; con varios, el dueño y cuántos locales tiene [2]
 - Ver todos los locales con su estado (borrador, publicado, pausado) [2]
 - Entrar a ver o editar los datos de cualquier local para ayudarlo a cargar [2]
-- Pausar o despublicar un local (falta de pago, pedido del local) [2, 4]
+- Pausar o despublicar un local, sin tocar los otros locales del dueño [2, 4]
+- Pausar o reanudar al dueño entero (falta de pago): ninguno de sus locales recibe pedidos ni cobra [2, 4]
+- Dar de baja al dueño: le saca el permiso a la plataforma en Mercado Pago y cierra el acceso a todos sus locales [2, 8]
 - Ver el checklist de publicación de cada local [2]
 - Notas internas por local (contacto, quién lo vendió, acuerdos)
 
@@ -55,7 +61,7 @@ Una función por línea. Entre corchetes, los otros bloques que la comparten.
 
 - Ver y buscar usuarios de locales y clientes, con los locales a los que está asociado cada uno [8]
 - Bloquear o reactivar un usuario [8]
-- Resetear la contraseña de un usuario de local [8]
+- Resetear la contraseña de un dueño (la misma en todos sus locales); la de los empleados la cambia el dueño [8]
 
 **Pagos y comisiones**
 
@@ -77,7 +83,8 @@ Una función por línea. Entre corchetes, los otros bloques que la comparten.
 
 **Registro y acceso**
 
-- El administrador crea el local y su usuario dueño [1]
+- El administrador crea el local y lo asocia a un dueño nuevo o a uno que ya existe [1]
+- El dueño entra con un solo usuario a todos sus locales y elige en cuál trabajar [8]
 - Crear cuenta del local con email y contraseña [8]
 - Verificar email del local [8]
 - Iniciar y cerrar sesión, recuperar contraseña [8]
@@ -343,6 +350,7 @@ Una función por línea. Entre corchetes, los otros bloques que la comparten.
 - Compra como invitado, sin cuenta (D1) [4]
 - Inicio de sesión, cierre y recuperar contraseña [2, 4, 5, 6]
 - Perfil del cliente: nombre, teléfono, medios de pago guardados [4, 5, 6]
+- Dueño: una cuenta para todos sus locales [1, 2]
 - Usuarios del local con roles y permisos [2, 3]
 - Administrador de la plataforma (ver bloque 1) [1, 2]
 - Borrar cuenta y datos personales
@@ -352,7 +360,8 @@ Una función por línea. Entre corchetes, los otros bloques que la comparten.
 Base: el repo `cobrada` (Franse0), que ya cobra con Mercado Pago en nombre de cada local. Entre paréntesis, de dónde sale: «cobrada» si se reutiliza, «nuevo» si cobrada no lo hace.
 
 - Conectar la cuenta de Mercado Pago del local por OAuth (código + PKCE S256 + `state` de un uso que vence a los 10 minutos), con botón o QR (cobrada: `src/conexion-mp.js`, `src/rutas-oauth.js`) [2]
-- Guardar los tokens del local cifrados (AES-256-GCM, atados al dueño); nunca llegan al navegador ni a los logs (cobrada: `src/cifrado.js`) [2]
+- La conexión es del dueño y la comparten todos sus locales: conectar desde uno conecta a todos (cobrada) [1, 2]
+- Guardar los tokens cifrados (AES-256-GCM, atados al dueño); nunca llegan al navegador ni a los logs (cobrada: `src/cifrado.js`) [2]
 - Renovar el token antes de que venza y, si Mercado Pago deja de aceptarlo, marcar «Hay que reconectar Mercado Pago» (cobrada) [2, 3]
 - Una cuenta de Mercado Pago pertenece a un solo dueño (índice único) (cobrada) [1, 2]
 - Cobro de pedido y de seña online con Checkout Pro, creado con el token del local: la plata entra directo a la cuenta del local (D5) (nuevo: cobrada cobra con QR en la caja) [4, 5]
@@ -419,3 +428,4 @@ Base: el repo `cobrada` (Franse0), que ya cobra con Mercado Pago en nombre de ca
 - 2026-12-10 · P6 respondida: el local se publica directo (D6). No quedan preguntas abiertas.
 - 2026-12-10 · Se suma el Panel de administrador como bloque 1, a pedido de Francisco: es la primera parte. Los demás bloques corren un número (Alta del local pasa a 2, …, Piezas compartidas a 8). Las líneas anteriores del registro usan la numeración vieja.
 - 2026-12-10 · Pagos del bloque 8 revisados contra `cobrada`: se reutiliza la conexión OAuth, los tokens cifrados, la renovación, los webhooks, la idempotencia y el desglose; es nuevo el cobro online con Checkout Pro, la comisión (`marketplace_fee`), las devoluciones, la suscripción de socio y la transferencia.
+- 2026-12-10 · Bloque 1: asociación dueño → varios locales tomada de `cobrada` (un usuario y una conexión de Mercado Pago por dueño, compartidos por sus locales).
