@@ -393,8 +393,8 @@ Una función por línea. Entre corchetes, los otros bloques que la comparten.
 - D3 · La suscripción de socio se paga y es mensual, con renovación automática (P4).
 - D4 · El socio se valida con una credencial QR en la app; el local la escanea o busca el código (P5).
 - D5 · La plata le llega al local por Mercado Pago o transferencia (P7).
-- D7 · Por ahora un local por dueño. Varios locales por dueño queda para más adelante.
 - D6 · El local se publica directo, sin revisión previa: se venden en persona y ya se los conoce (P6).
+- D7 · Por ahora un local por dueño. Varios locales por dueño queda para más adelante.
 
 ## Registro
 
