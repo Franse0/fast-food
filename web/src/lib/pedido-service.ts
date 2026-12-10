@@ -93,7 +93,7 @@ export async function crearPedido(input: z.input<typeof pedidoSchema>, ahora = n
 }
 
 // La pasarela avisa si el pago salió. Es idempotente: acreditar dos veces no duplica.
-export async function acreditarPago(orderId: string, pago: { aprobado: boolean; method: "MP" | "TRANSFER" }) {
+export async function acreditarPago(orderId: string, pago: { aprobado: boolean; method: "MP" | "TRANSFER"; providerId?: string }) {
   const o = await db.order.findUnique({ where: { id: orderId } });
   if (!o) return err("No existe el pedido.");
   if (!["PENDING_PAYMENT", "PAYMENT_FAILED"].includes(o.status)) return { ok: "Ya estaba acreditado." };
@@ -106,7 +106,7 @@ export async function acreditarPago(orderId: string, pago: { aprobado: boolean; 
   }
   const cambio = await db.order.updateMany({ where: { id: o.id, status: o.status }, data: { status: "PAID" } });
   if (cambio.count === 0) return { ok: "Ya estaba acreditado." };
-  await db.payment.create({ data: { restaurantId: o.restaurantId, kind: "ORDER", refId: o.id, amount: o.total, method: pago.method } });
+  await db.payment.create({ data: { restaurantId: o.restaurantId, kind: "ORDER", refId: o.id, amount: o.total, method: pago.method, providerId: pago.providerId } });
   await registrarCambio("order", o.id, o.status, "PAID", null);
   await avisarCliente("order", o.id, "PAID");
   return { ok: "Pago acreditado." };

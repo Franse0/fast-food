@@ -90,12 +90,12 @@ export async function crearReserva(input: z.input<typeof reservaSchema>, ahora =
 }
 
 // La pasarela avisa que se pagó la seña. Idempotente.
-export async function acreditarSena(id: string, method: "MP" | "TRANSFER") {
+export async function acreditarSena(id: string, method: "MP" | "TRANSFER", providerId?: string) {
   const r = await db.reservation.findUnique({ where: { id } });
   if (!r) return err("No existe la reserva.");
   const cambio = await db.reservation.updateMany({ where: { id, status: "DEPOSIT_PENDING" }, data: { status: "PENDING" } });
   if (cambio.count === 0) return { ok: "Ya estaba acreditada." };
-  await db.payment.create({ data: { restaurantId: r.restaurantId, kind: "DEPOSIT", refId: r.id, amount: r.deposit, method } });
+  await db.payment.create({ data: { restaurantId: r.restaurantId, kind: "DEPOSIT", refId: r.id, amount: r.deposit, method, providerId } });
   await registrarCambio("reservation", r.id, "DEPOSIT_PENDING", "PENDING", null, "Seña pagada");
   return { ok: "Seña acreditada." };
 }

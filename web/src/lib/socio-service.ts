@@ -47,7 +47,7 @@ export async function suscribirse(userId: string, slug: string) {
 }
 
 // La pasarela avisa que se pagó el primer mes. Idempotente.
-export async function acreditarSuscripcion(id: string, method: "MP" | "TRANSFER", ahora = new Date()) {
+export async function acreditarSuscripcion(id: string, method: "MP" | "TRANSFER", ahora = new Date(), providerId?: string) {
   const m = await db.membership.findUnique({ where: { id } });
   if (!m) return err("No existe la suscripción.");
   const cambio = await db.membership.updateMany({
@@ -55,7 +55,7 @@ export async function acreditarSuscripcion(id: string, method: "MP" | "TRANSFER"
     data: { status: "ACTIVE", periodEnd: new Date(ahora.getTime() + MES_MS) },
   });
   if (cambio.count === 0) return { ok: "Ya estaba activa." };
-  await db.payment.create({ data: { restaurantId: m.restaurantId, kind: "SUBSCRIPTION", refId: m.id, amount: m.price, method } });
+  await db.payment.create({ data: { restaurantId: m.restaurantId, kind: "SUBSCRIPTION", refId: m.id, amount: m.price, method, providerId } });
   await db.restaurantCustomer.upsert({
     where: { restaurantId_userId: { restaurantId: m.restaurantId, userId: m.userId } },
     update: {},
@@ -94,14 +94,32 @@ export async function cancelarSuscripcion(userId: string, id: string) {
   return { ok: "Cancelada. Seguís siendo socio hasta fin de mes." };
 }
 
-// Corre una vez por día. Renueva las activas vencidas (D3) y da de baja las canceladas.
-// El cobro real (débito automático de Mercado Pago) llega con el bloque 8; mientras tanto se registra aprobado.
-export async function renovarSuscripciones(ahora = new Date()) {
+// Mercado Pago cobró la cuota del mes (débito automático): se extiende un mes desde donde vencía.
+export async function renovarConPago(id: string, providerId: string, ahora = new Date()) {
+  const m = await db.membership.findUnique({ where: { id } });
+  if (!m || !["ACTIVE", "EXPIRED"].includes(m.status)) return err("No hay una suscripción para renovar.");
+  const desde = m.periodEnd && m.periodEnd.getTime() > ahora.getTime() ? m.periodEnd : ahora;
+  await db.membership.update({ where: { id }, data: { status: "ACTIVE", periodEnd: new Date(desde.getTime() + MES_MS) } });
+  await db.payment.create({ data: { restaurantId: m.restaurantId, kind: "SUBSCRIPTION", refId: m.id, amount: m.price, method: "MP", providerId } });
+  return { ok: "Renovada." };
+}
+
+// Margen para que Mercado Pago cobre la cuota (reintenta hasta 10 días).
+const GRACIA_MS = 10 * 86_400_000;
+
+// Corre una vez por día. Da de baja las canceladas vencidas (D3).
+// Con Mercado Pago, la renovación la trae el aviso del débito (renovarConPago); si no llegó en 10 días, vence.
+// Con pagos simulados (desarrollo) se renueva sola.
+export async function renovarSuscripciones(ahora = new Date(), simulado = true) {
   const vencidas = await db.membership.findMany({ where: { status: { in: ["ACTIVE", "CANCELLED"] }, periodEnd: { lte: ahora } } });
   let renovadas = 0;
   for (const m of vencidas) {
     if (m.status === "CANCELLED") {
       await db.membership.update({ where: { id: m.id }, data: { status: "EXPIRED" } });
+      continue;
+    }
+    if (!simulado || m.mpPreapprovalId) {
+      if (m.periodEnd!.getTime() + GRACIA_MS < ahora.getTime()) await db.membership.update({ where: { id: m.id }, data: { status: "EXPIRED" } });
       continue;
     }
     await db.membership.update({ where: { id: m.id }, data: { periodEnd: new Date(m.periodEnd!.getTime() + MES_MS) } });

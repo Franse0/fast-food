@@ -80,3 +80,12 @@ export async function setDefaultCommission(_: FormResult, formData: FormData): P
   refrescar();
   return r;
 }
+
+// ---------- Comisión por día (bloque 8) ----------
+
+export async function marcarComisionCobrada(f: FormData) {
+  const admin = await requireAdmin();
+  const { marcarCobrada } = await import("@/lib/comision-service");
+  await marcarCobrada(String(f.get("id") ?? ""), admin.id);
+  refrescar();
+}

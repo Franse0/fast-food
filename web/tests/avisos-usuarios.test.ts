@@ -80,7 +80,7 @@ test("el link de recupero vence a la hora", async () => {
   const ahora = new Date("2026-12-10T21:00:00Z");
   const r = await pedirRecupero(u.email, ahora);
   assert.ok("token" in r);
-  assert.ok("error" in (await usarRecupero(r.token, "clave-nueva-larga", new Date(ahora.getTime() + 61 * 60_000))));
+  assert.ok("error" in (await usarRecupero(r.token!, "clave-nueva-larga", new Date(ahora.getTime() + 61 * 60_000))));
 });
 
 test("la comisión del día se calcula sobre lo cobrado sin devoluciones, con el % del local", async () => {

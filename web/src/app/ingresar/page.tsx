@@ -14,6 +14,7 @@ export default async function IngresarPage({ searchParams }: PageProps<"/ingresa
           <h1 className="font-display text-[48px] leading-[0.95] font-extrabold tracking-[-0.03em]">Ingresar</h1>
         </div>
         <LoginForm volver={typeof volver === "string" ? volver : undefined} />
+        <a href="/clave/olvide" className="text-center font-semibold">¿Olvidaste tu clave?</a>
         {typeof volver === "string" && (
           <p className="text-center">¿No tenés cuenta? <a href={`/cuenta/crear?volver=${encodeURIComponent(volver)}`} className="font-semibold">Creá una</a></p>
         )}

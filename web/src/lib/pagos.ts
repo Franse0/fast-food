@@ -1,7 +1,18 @@
-// Plata del local. Por ahora registra los movimientos; la pasarela real (Mercado Pago,
-// devoluciones de verdad) llega con el bloque 8 y se engancha acá.
+// Plata del local. Devolver: si el pago entró por Mercado Pago se devuelve de verdad en la cuenta del local.
 import { db } from "./db";
+import { devolverEnMP } from "./mercadopago";
 
 export async function devolverPagos(refId: string) {
-  await db.payment.updateMany({ where: { refId, status: "APPROVED" }, data: { status: "REFUNDED", refundedAt: new Date() } });
+  const pagos = await db.payment.findMany({ where: { refId, status: "APPROVED" } });
+  for (const p of pagos) {
+    if (p.providerId) {
+      try {
+        await devolverEnMP(p.restaurantId, p.providerId);
+      } catch {
+        // Si Mercado Pago no responde, el pago queda aprobado y el local lo ve para devolverlo a mano.
+        continue;
+      }
+    }
+    await db.payment.update({ where: { id: p.id }, data: { status: "REFUNDED", refundedAt: new Date() } });
+  }
 }
