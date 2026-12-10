@@ -29,6 +29,7 @@ model User {
   activities        ActivityLog[]
   staffOf           RestaurantStaff[]
   memberships       Membership[]
+  passwordResets    PasswordReset[]
 }
 
 model Session {
@@ -65,6 +66,11 @@ model Restaurant {
   clubPrice      Int?
   // Cobro: MP | TRANSFER. La conexión de Mercado Pago llega con el bloque 8.
   payoutMethod   String?
+  // Mercado Pago del local (bloque 8): tokens cifrados con CLAVE_CIFRADO, nunca en claro.
+  mpUserId         String?
+  mpAccessToken    String?
+  mpRefreshToken   String?
+  mpTokenExpiresAt DateTime?
   payoutAlias    String?
   payoutHolder   String?
   taxId          String?
@@ -85,6 +91,7 @@ model Restaurant {
   reservations Reservation[]
   payments     Payment[]
   memberships  Membership[]
+  settlements  CommissionSettlement[]
 
   @@index([ownerId])
 }
@@ -263,6 +270,8 @@ model Payment {
   amount       Int
   method       String // MP | TRANSFER
   status       String     @default("APPROVED") // APPROVED | REFUNDED
+  // Id del pago en Mercado Pago: evita acreditar dos veces el mismo aviso y permite devolverlo.
+  providerId   String?    @unique
   createdAt    DateTime   @default(now())
   refundedAt   DateTime?
   restaurant   Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
@@ -281,6 +290,8 @@ model Membership {
   status       String       @default("PENDING_PAYMENT")
   price        Int
   periodEnd    DateTime?
+  // Suscripción de Mercado Pago (débito automático mensual, D3).
+  mpPreapprovalId String?   @unique
   createdAt    DateTime     @default(now())
   restaurant   Restaurant   @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
   user         User         @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -298,4 +309,48 @@ model BenefitUse {
   createdAt    DateTime   @default(now())
   membership   Membership @relation(fields: [membershipId], references: [id], onDelete: Cascade)
   benefit      Benefit?   @relation(fields: [benefitId], references: [id], onDelete: SetNull)
+}
+
+// Avisos al cliente (bloque 8): se guardan acá y los manda el cron por WhatsApp o mail si está configurado.
+model Notification {
+  id        String    @id @default(cuid())
+  channel   String // WHATSAPP | EMAIL
+  to        String
+  subject   String?
+  text      String
+  status    String    @default("PENDING") // PENDING | SENT | FAILED
+  attempts  Int       @default(0)
+  error     String?
+  entity    String?
+  entityId  String?
+  createdAt DateTime  @default(now())
+  sentAt    DateTime?
+
+  @@index([status, createdAt])
+}
+
+// Recuperar la clave por mail: se guarda el hash del token, vence en 1 hora y sirve una vez.
+model PasswordReset {
+  id        String    @id @default(cuid())
+  userId    String
+  tokenHash String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+// Comisión de la plataforma por local y por día (no se descuenta de cada pago).
+model CommissionSettlement {
+  id           String     @id @default(cuid())
+  restaurantId String
+  day          String // AAAA-MM-DD, hora de Argentina
+  base         Int
+  pct          Float
+  amount       Int
+  paidAt       DateTime?
+  createdAt    DateTime   @default(now())
+  restaurant   Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+
+  @@unique([restaurantId, day])
 }
