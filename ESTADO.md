@@ -26,6 +26,120 @@ Entre corchetes, los otros bloques que comparten la función.
 6. **Estados**: Pedido: Pagado → En preparación → Listo → Retirado (o Rechazado). Reserva: Pendiente → Confirmada → Llegó / No vino (o Rechazada / Cancelada).
 7. **Piezas compartidas**: pagos (pedido, seña, suscripción), avisos al cliente, usuarios.
 
+## Funciones por bloque (detalle)
+
+Una función por línea. Entre corchetes, los otros bloques que la comparten.
+
+### Bloque 1 · Alta del local
+
+**Registro y acceso**
+
+- Crear cuenta del local con email y contraseña [7]
+- Verificar email del local [7]
+- Iniciar y cerrar sesión, recuperar contraseña [7]
+- Sumar empleados con rol (dueño, encargado, cocina, caja) [2, 7]
+
+**Datos del local**
+
+- Nombre, logo, foto de portada y descripción
+- Dirección y ubicación en mapa [3, 4]
+- Teléfono y redes
+- Tipo de cocina y etiquetas (veggie, sin TACC, etc.) [3]
+- Horarios de atención por día y feriados [3, 4]
+- Tiempo estimado de preparación por defecto [3]
+- Abrir y cerrar pedidos a mano (pausa por saturación) [2, 3]
+
+**Carta y precios**
+
+- Crear categorías de la carta y ordenarlas
+- Crear productos con nombre, descripción, foto y precio
+- Opciones y variantes (tamaño, punto, gustos) con precio extra
+- Agregados opcionales (extras) con precio
+- Marcar producto sin stock o pausado [2, 3]
+- Marcar etiquetas de producto (veggie, sin TACC, picante)
+- Editar precios en lote (aumento por porcentaje)
+- Ocultar o borrar productos y categorías
+
+**Mesas**
+
+- Cargar mesas con capacidad (cantidad de personas) [4]
+- Agrupar mesas por sector (salón, vereda, terraza) [4]
+- Definir turnos y duración de una reserva [4]
+- Bloquear mesas o fechas (evento privado, cerrado) [4]
+- Definir anticipación mínima y máxima para reservar [4]
+
+**Socios**
+
+- Activar o no el programa de socios [5]
+- Crear beneficios (descuento, producto gratis, prioridad en reservas) [5]
+- Definir precio y frecuencia de la suscripción si se paga [5, 7]
+- Condiciones de uso de cada beneficio (días, topes) [5]
+
+**Seña y cobros**
+
+- Elegir si las reservas piden seña [4]
+- Monto de la seña: fijo o por persona [4, 7]
+- Política de devolución de seña (cancelación, no vino) [4, 6]
+- Conectar cuenta de cobro (ej. Mercado Pago) [7]
+- Datos fiscales para facturación [7]
+
+**Publicación**
+
+- Checklist de lo mínimo para publicar (datos, carta, horario, cobro)
+- Vista previa de cómo lo ve el cliente [3]
+- Enviar a revisión o publicar directo (según P6)
+- Publicar, despublicar o pausar el local [3, 4, 5]
+
+### Bloque 2 · Día a día del local
+
+**Panel de pedidos**
+
+- Ver pedidos entrantes en tiempo real con sonido de alerta [3]
+- Ver detalle del pedido: productos, opciones, notas, cliente, hora de retiro [3]
+- Aceptar y pasar a En preparación [3, 6]
+- Ajustar el tiempo estimado de un pedido [3]
+- Marcar Listo, dispara aviso al cliente [3, 6, 7]
+- Marcar Retirado [3, 6]
+- Rechazar con motivo, dispara devolución [3, 6, 7]
+- Imprimir comanda o ticket
+- Filtrar por estado y buscar por número o cliente
+- Pausar pedidos o marcar productos sin stock en el momento [1, 3]
+
+**Panel de reservas**
+
+- Ver reservas del día y agenda por fecha [4]
+- Vista de mesas ocupadas por turno [4]
+- Confirmar o rechazar reservas pendientes, con motivo [4, 6]
+- Asignar o cambiar la mesa de una reserva [4]
+- Cargar reservas a mano (por teléfono o en el local) [4]
+- Marcar Llegó o No vino [4, 6]
+- Cancelar una reserva desde el local, con devolución de seña [4, 6, 7]
+- Ver notas del cliente (cumpleaños, silla de bebé)
+
+**Panel de pagos**
+
+- Ver cobros por pedido, seña y suscripción [7]
+- Ver devoluciones hechas [7]
+- Ver saldo y próximas liquidaciones [7]
+- Exportar movimientos (CSV o Excel)
+- Cierre de caja del día
+
+**Socios en el local**
+
+- Buscar y validar un socio en el mostrador [5]
+- Registrar el uso de un beneficio [5]
+
+**Reportes**
+
+- Ventas por día, semana y mes
+- Productos más vendidos
+- Ocupación de reservas y tasa de no vino
+- Cantidad de socios activos [5]
+
+**Equipo**
+
+- Ver qué hizo cada empleado (quién aceptó, rechazó, marcó) [7]
+
 ## Preguntas abiertas
 
 | # | Pregunta | Bloque | Respuesta |
