@@ -42,4 +42,9 @@ Pruebas: `npm test` (usan su propia base, `prisma/test.db`). Las reglas del pane
 - `/local/caja`: lo cobrado en el día por Mercado Pago y transferencia, devoluciones, comisión y movimientos en CSV.
 - Cocina ve solo pedidos; caja ve pedidos, reservas y caja.
 
+- `/`: el cliente ve los locales publicados (buscar, abiertos ahora) y sus pedidos del día.
+- `/l/<local>`: carta con carrito de un solo local; `/l/<local>/pedido`: nombre y teléfono, sin cuenta, y pago.
+- `/p/<token>`: seguimiento del pedido en vivo, con el número para retirar y reintento si el pago falla.
+- Pagos: hasta que esté Mercado Pago (bloque 8), fuera de producción se usa un pago simulado (`/pago/simulado/...`). En producción se puede forzar con `PAGOS_SIMULADOS=1`.
+
 Jerarquía: administrador → locales (un dueño por local, por ahora) → clientes de cada local.

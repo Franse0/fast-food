@@ -184,6 +184,8 @@ model Order {
   id            String      @id @default(cuid())
   restaurantId  String
   number        Int // correlativo por local
+  // Token al azar para el link de seguimiento del cliente (sin cuenta, D1).
+  publicToken   String      @unique
   customerName  String
   customerPhone String
   customerId    String?
