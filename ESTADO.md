@@ -87,7 +87,7 @@ Una función por línea. Entre corchetes, los otros bloques que la comparten.
 
 - Checklist de lo mínimo para publicar (datos, carta, horario, cobro)
 - Vista previa de cómo lo ve el cliente [3]
-- Enviar a revisión o publicar directo (según P6, abierta)
+- Publicar directo, sin revisión previa (D6)
 - Publicar, despublicar o pausar el local [3, 4, 5]
 
 ### Bloque 2 · Día a día del local
@@ -300,7 +300,7 @@ Una función por línea. Entre corchetes, los otros bloques que la comparten.
 - Inicio de sesión, cierre y recuperar contraseña [1, 3, 4, 5]
 - Perfil del cliente: nombre, teléfono, medios de pago guardados [3, 4, 5]
 - Usuarios del local con roles y permisos [1, 2]
-- Administrador de la plataforma (revisar locales, soporte) [1]
+- Administrador de la plataforma (alta de locales vendidos en persona, soporte) [1]
 - Borrar cuenta y datos personales
 
 **Pagos**
@@ -339,7 +339,7 @@ Una función por línea. Entre corchetes, los otros bloques que la comparten.
 | P3 | Si no vino, ¿el local se queda con la seña? | 4 | Sí, se la queda el local. |
 | P4 | ¿La suscripción se paga? ¿Cada cuánto? | 5 | Sí, se paga mensual. |
 | P5 | ¿Cómo comprueba el local que alguien es socio? | 5 | El socio muestra su credencial con QR en la app y el local la escanea o busca su código para validarla. |
-| P6 | ¿Alguien revisa al local antes de publicarlo? | 1 | — |
+| P6 | ¿Alguien revisa al local antes de publicarlo? | 1 | No. Aparece en la app al publicarse; los locales se venden en persona, así que ya se los conoce. |
 | P7 | ¿Cuándo y cómo le llega la plata al local? | 2 | Por Mercado Pago o transferencia. |
 
 ## Decisiones
@@ -349,7 +349,7 @@ Una función por línea. Entre corchetes, los otros bloques que la comparten.
 - D3 · La suscripción de socio se paga y es mensual, con renovación automática (P4).
 - D4 · El socio se valida con una credencial QR en la app; el local la escanea o busca el código (P5).
 - D5 · La plata le llega al local por Mercado Pago o transferencia (P7).
-- P6 sigue abierta.
+- D6 · El local se publica directo, sin revisión previa: se venden en persona y ya se los conoce (P6).
 
 ## Registro
 
@@ -363,4 +363,5 @@ Una función por línea. Entre corchetes, los otros bloques que la comparten.
 - 2026-12-10 · Bloque 6 (Estados del pedido y de la reserva) en curso: funciones identificadas. Preguntas abiertas: P2, P3.
 - 2026-12-10 · Bloque 7 (Piezas compartidas (pagos, avisos, usuarios)) en curso: funciones identificadas. Preguntas abiertas: P1, P4, P7.
 - 2026-12-10 · Plan de los bloques 1 a 7 aprobado por Francisco y cerrado. Falta implementar.
-- 2026-12-10 · Francisco respondió P1, P2, P3, P4 y P7; P5 se resolvió con lo habitual (credencial QR). Decisiones D1 a D5 cargadas en las funciones. P6 sigue abierta.
+- 2026-12-10 · Francisco respondió P1, P2, P3, P4 y P7; P5 se resolvió con lo habitual (credencial QR). Decisiones D1 a D5 cargadas en las funciones.
+- 2026-12-10 · P6 respondida: el local se publica directo (D6). No quedan preguntas abiertas.
