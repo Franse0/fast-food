@@ -1,3 +1,4 @@
+import { telefonoWhatsApp } from "@/lib/avisos";
 import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
 import { requireLocal } from "@/lib/session";
@@ -32,7 +33,7 @@ export default async function PedidoPage({ params }: PageProps<"/local/pedidos/[
           <Sello className={o.status === "REJECTED" ? "text-rojo" : o.status === "READY" ? "text-verde" : "text-tinta"}>{ESTADO_PEDIDO[o.status]}</Sello>
         </div>
         <p className="text-[15px]">
-          <strong className="font-semibold">{o.customerName}</strong> · <a href={`tel:${o.customerPhone.replace(/[^\d+]/g, "")}`} className="font-semibold">{o.customerPhone}</a>
+          <strong className="font-semibold">{o.customerName}</strong> · <a href={`tel:${o.customerPhone.replace(/[^\d+]/g, "")}`} className="font-semibold">{o.customerPhone}</a> · <a href={`https://wa.me/${telefonoWhatsApp(o.customerPhone)}`} target="_blank" rel="noopener noreferrer" className="font-semibold">WhatsApp</a>
           <br /><span className="text-gris">Pidió a las {hora(o.createdAt)} · retira en ~{o.prepMinutes} min</span>
         </p>
         <ul className="punteada flex flex-col gap-1.5 pt-3 text-[15px]">

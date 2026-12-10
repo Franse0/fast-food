@@ -126,3 +126,18 @@ export async function publicar(_: FormResult, f: FormData): Promise<FormResult> 
   void f;
   return conLocal((a, r) => L.publicarLocal(a, r));
 }
+
+// ---------- Mercado Pago (bloque 8): solo el dueño conecta o desconecta su cuenta ----------
+
+export async function conectarMercadoPago() {
+  const { restaurant } = await requireLocal({ roles: ["OWNER"] });
+  const { urlConectar } = await import("@/lib/mercadopago");
+  redirect(urlConectar(restaurant.id));
+}
+
+export async function desconectarMercadoPago() {
+  const { restaurant } = await requireLocal({ roles: ["OWNER"] });
+  const { desconectarMP } = await import("@/lib/mercadopago");
+  await desconectarMP(restaurant.id);
+  refrescar();
+}

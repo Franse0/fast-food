@@ -15,7 +15,7 @@ Entre corchetes, los otros bloques que comparten la función.
 | 5 | Reserva | En código (web) | Elegir local [2, 4, 6] · Elegir día, hora y cantidad de personas · Ver disponibilidad según mesas cargadas [2] · Sugerir otros horarios si no hay mesa · Pagar seña si el local la pide [2, 8] · Confirmación o rechazo del local con aviso [3, 8] · Devolución de seña si rechaza [3, 8] · Cancelar la reserva [7] · Llegó / no vino [3, 7] |
 | 6 | Hacerse socio | En código (web) | Elegir local [2, 4, 5] · Ver beneficios del local [2] · Crear usuario o iniciar sesión [8] · Suscribirse [8] · Usar beneficios en el local · Comprobar que alguien es socio · Lista de socios para el local [3] |
 | 7 | Estados del pedido y de la reserva | En código (web) | Estados del pedido: Pagado → En preparación → Listo → Retirado, o Rechazado [3, 4] · Estados de la reserva: Pendiente → Confirmada → Llegó / No vino, o Rechazada / Cancelada [3, 5] · Quién puede mover cada estado (cliente o local) · Aviso al cliente en cada cambio [8] · Devolución de dinero al pasar a Rechazado o Rechazada [8] · Historial de cambios con fecha y hora |
-| 8 | Piezas compartidas (pagos, avisos, usuarios) | Plan cerrado, falta implementar | Pagos: cobrar pedido, seña y suscripción [4, 5, 6] · Devoluciones [3, 4, 5] · Cuenta de cobro del local [2] · Liquidación al local [3] · Avisos al cliente: pedido listo, reserva confirmada o rechazada [3, 4, 5, 7] · Usuarios cliente: alta e inicio de sesión [4, 6] · Usuarios local y permisos [2, 3] |
+| 8 | Piezas compartidas (pagos, avisos, usuarios) | En código (web) | Pagos: cobrar pedido, seña y suscripción [4, 5, 6] · Devoluciones [3, 4, 5] · Cuenta de cobro del local [2] · Liquidación al local [3] · Avisos al cliente: pedido listo, reserva confirmada o rechazada [3, 4, 5, 7] · Usuarios cliente: alta e inicio de sesión [4, 6] · Usuarios local y permisos [2, 3] |
 
 ## Qué dice el diagrama de cada bloque
 
@@ -379,6 +379,25 @@ Base: el repo `cobrada` (Franse0), que ya cobra con Mercado Pago en nombre de ca
 - Aviso al local de pedido o reserva nueva [3]
 - Plantillas de mensajes editables
 
+**Hecho en código (2026-12-10)**
+
+- Conectar Mercado Pago del local por OAuth (`state` firmado que vence a los 15 minutos, solo el dueño), tokens cifrados con AES-256-GCM y renovación automática: `src/lib/mercadopago.ts`, `src/lib/cifrado.ts`, `/local/cobro`.
+- Checkout Pro con el token del local para pedido y seña, sin `marketplace_fee`. Aviso (`/api/mp/aviso`) con firma `x-signature`: vuelve a pedir el pago a Mercado Pago, controla local y monto, y no acredita dos veces.
+- Socio: débito automático mensual (preapproval); cada cuota cobrada extiende un mes. Si no llega en 10 días, vence. Cancelar también lo cancela en Mercado Pago.
+- Devoluciones reales con la API de reembolsos y clave de idempotencia. Si Mercado Pago no responde, el pago queda aprobado para devolverlo a mano.
+- Avisos al cliente por WhatsApp (Cloud API) en cada cambio, con el link de seguimiento; los manda `POST /api/cron/avisos` cada minuto. Sin WhatsApp configurado esperan (el cliente igual ve el estado en su link). El local tiene un botón de WhatsApp en el pedido.
+- Recuperar la clave por mail (Resend): link de 1 hora y un solo uso, sin decir si el mail existe; cierra las sesiones abiertas.
+- Comisión por día y por local en `/admin/comisiones` (cron `POST /api/cron/comisiones` de madrugada), con «Marcar cobrada» y lo que falta cobrar.
+
+**Queda para después**
+
+- Pago por transferencia del cliente con confirmación del local (hoy el local sin Mercado Pago no cobra online).
+- PKCE en la conexión, aviso de permiso revocado y «Hay que reconectar Mercado Pago».
+- Desglose de cada pago (comisión de Mercado Pago, retenciones y neto).
+- WhatsApp: fuera de las 24 horas desde que escribió el cliente, Meta exige plantillas aprobadas. Hay que crear las plantillas en Meta antes de usarlo en serio.
+- Probar en el sandbox de Mercado Pago el aviso de cuota de suscripción (`subscription_authorized_payment`): la forma de la respuesta sale de la documentación y no la probé contra Mercado Pago.
+- Registro con Google, perfil con medios de pago guardados, borrar cuenta, plantillas de mensajes editables, aviso al local de pedido nuevo (hoy lo ve en pantalla con sonido), términos y privacidad.
+
 **Comunes**
 
 - Términos y condiciones y política de privacidad
@@ -432,3 +451,4 @@ Base: el repo `cobrada` (Franse0), que ya cobra con Mercado Pago en nombre de ca
 - 2026-12-10 · Bloque 5 (Reserva) en código: disponibilidad por mesas (una reserva ocupa 2 horas), sugerencia de otros horarios, 30 min a 30 días de anticipación, seña fija o por persona con pago simulado, link de la reserva sin cuenta y cancelación del cliente (seña queda para el local, D2). Quedan para después: turnos configurables, bloquear fechas y vencimiento de pendientes (bloque 7).
 - 2026-12-10 · Bloque 6 (Hacerse socio) en código: cuenta de cliente, suscripción mensual con pago simulado y renovación diaria por cron (D3), credencial QR con código de 6 letras (D4), validación en el local escaneando o escribiendo el código, uso de beneficios con quién lo registró, cancelación que vale hasta fin de mes. Quedan para después: condiciones por día y topes de cada beneficio, precio especial de socio en la carta.
 - 2026-12-10 · Bloque 7 (Estados) en código: transiciones en `src/lib/estados.ts` (desde el bloque 3), historial con quién y cuándo, y vencimientos automáticos por cron. Quedan a definir por Francisco: qué pasa con un pedido Listo que nunca se retira, y si el cliente puede cancelar un pedido pagado (hoy no puede).
+- 2026-12-10 · Bloque 8 (Piezas compartidas) en código: Mercado Pago real por local (conectar, Checkout Pro, débito de socios, avisos firmados, devoluciones), avisos por WhatsApp, recuperar clave por mail y comisión diaria. Las pruebas usan un fetch simulado, nunca la API real.

@@ -23,8 +23,8 @@ export async function pedir(_: PedirState, f: FormData): Promise<PedirState> {
     items: Array.isArray(items) ? items.map((i) => ({ productId: String(i?.productId ?? ""), qty: Number(i?.qty), notes: i?.notes ? String(i.notes) : undefined })) : [],
   });
   if ("error" in r) return r;
-  const url = urlDePago(r.order.publicToken);
-  if (!url) return { error: "Los pagos online todavía no están habilitados." };
+  const url = await urlDePago(r.order.publicToken);
+  if (!url) return { error: "No pudimos abrir el pago. Probá de nuevo en un rato." };
   redirect(url);
 }
 
@@ -34,11 +34,11 @@ export async function reintentarPago(f: FormData) {
   const o = await db.order.findUnique({ where: { publicToken: token } });
   if (o) {
     if (!["PENDING_PAYMENT", "PAYMENT_FAILED"].includes(o.status)) redirect(`/p/${token}`);
-    redirect(urlDePago(token) ?? `/p/${token}`);
+    redirect((await urlDePago(token)) ?? `/p/${token}`);
   }
   const r = await db.reservation.findUnique({ where: { publicToken: token } });
   if (!r || r.status !== "DEPOSIT_PENDING") redirect(r ? `/r/${token}` : "/");
-  redirect(urlDePago(token) ?? `/r/${token}`);
+  redirect((await urlDePago(token)) ?? `/r/${token}`);
 }
 
 // Solo para probar sin Mercado Pago (fuera de producción).
@@ -77,8 +77,8 @@ export async function reservar(_: ReservarState, f: FormData): Promise<ReservarS
     return { error: r.error, sugerencias: sug };
   }
   if (r.reservation.status === "DEPOSIT_PENDING") {
-    const url = urlDePago(r.reservation.publicToken);
-    if (!url) return { error: "Los pagos online todavía no están habilitados." };
+    const url = await urlDePago(r.reservation.publicToken);
+    if (!url) return { error: "No pudimos abrir el pago de la seña. Probá de nuevo en un rato." };
     redirect(url);
   }
   redirect(`/r/${r.reservation.publicToken}`);

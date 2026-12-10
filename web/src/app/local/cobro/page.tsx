@@ -1,10 +1,12 @@
 import { requireLocal } from "@/lib/session";
 import { ActionForm } from "@/components/action-form";
 import { Volver } from "@/components/volver";
-import { guardarCobro } from "../actions";
+import { guardarCobro, conectarMercadoPago, desconectarMercadoPago } from "../actions";
 
-export default async function CobroPage() {
-  const { restaurant: r } = await requireLocal();
+export default async function CobroPage({ searchParams }: PageProps<"/local/cobro">) {
+  const { restaurant: r, rol } = await requireLocal();
+  const { mp } = await searchParams;
+  const conectado = !!r.mpAccessToken;
   return (
     <>
       <Volver href="/local">Mi local</Volver>
@@ -12,6 +14,25 @@ export default async function CobroPage() {
         <h1 className="titulo">Cuenta de cobro</h1>
         <p className="mt-2 text-sm text-gris">Adónde te llega la plata de los pedidos, señas y socios. Te llega completa: la comisión se calcula en el resumen de cada día y se paga aparte.</p>
       </header>
+      <section className={`flex flex-col gap-3 rounded-[18px] p-[18px] ${conectado ? "bg-white" : "bg-mostaza"}`}>
+        <div className="flex items-center justify-between gap-3">
+          <p className="font-display text-lg font-bold">Mercado Pago</p>
+          <span className={`sello ${conectado ? "text-verde" : "text-tinta"}`}>{conectado ? "Conectado" : "Sin conectar"}</span>
+        </div>
+        {mp === "ok" && <p role="status" className="font-semibold">¡Listo! Ya cobrás online en tu cuenta.</p>}
+        {mp === "error" && <p role="alert" className="font-semibold text-rojo">No se pudo conectar. Probá de nuevo.</p>}
+        <p className="text-sm">
+          {conectado
+            ? `Los pedidos, señas y socios se cobran en tu cuenta (usuario ${r.mpUserId}). Si rechazás un pedido, la devolución sale de ahí.`
+            : "Conectá tu cuenta para cobrar los pedidos, señas y socios online. Te lleva a Mercado Pago para autorizar."}
+        </p>
+        {rol === "OWNER" &&
+          (conectado ? (
+            <form action={desconectarMercadoPago}><button className="btn-claro w-full">Desconectar</button></form>
+          ) : (
+            <form action={conectarMercadoPago}><button className="btn w-full">Conectar Mercado Pago</button></form>
+          ))}
+      </section>
       <ActionForm action={guardarCobro} submitLabel="Guardar cobro" buttonFull className="flex flex-col gap-3">
         <fieldset className="flex flex-col gap-2">
           <legend className="sr-only">Cómo cobrás</legend>

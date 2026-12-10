@@ -4,7 +4,8 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { createSession, getCurrentUser, requireLocal } from "@/lib/session";
 import * as S from "@/lib/socio-service";
-import { pagosSimulados } from "@/lib/pasarela";
+import { pagosSimulados, urlDeSuscripcion } from "@/lib/pasarela";
+import { cancelarSuscripcionMP } from "@/lib/mercadopago";
 import { db } from "@/lib/db";
 import type { FormResult } from "@/app/admin/actions";
 
@@ -28,8 +29,9 @@ export async function suscribir(_: FormResult, f: FormData): Promise<FormResult>
   if (!user || user.role !== "CUSTOMER") redirect(`/ingresar?volver=/l/${slug}/socio`);
   const r = await S.suscribirse(user.id, slug);
   if ("error" in r) return r;
-  if (!pagosSimulados()) return { error: "Los pagos online todavía no están habilitados." };
-  redirect(`/pago/simulado/socio-${r.membership.id}`);
+  const url = await urlDeSuscripcion(r.membership.id);
+  if (!url) return { error: "No pudimos abrir el pago. Probá de nuevo en un rato." };
+  redirect(url);
 }
 
 export async function pagoSimuladoSocio(f: FormData) {
@@ -44,7 +46,10 @@ export async function pagoSimuladoSocio(f: FormData) {
 export async function cancelarSocio(f: FormData) {
   const user = await getCurrentUser();
   if (!user) redirect("/ingresar");
-  await S.cancelarSuscripcion(user.id, String(f.get("id") ?? ""));
+  const id = String(f.get("id") ?? "");
+  const r = await S.cancelarSuscripcion(user.id, id);
+  // Que Mercado Pago no le cobre más. Si no responde, el cron igual la da de baja al vencer.
+  if ("ok" in r) await cancelarSuscripcionMP(id).catch(() => undefined);
   revalidatePath("/socio");
 }
 
