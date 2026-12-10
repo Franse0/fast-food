@@ -8,13 +8,18 @@ export default async function PagoSimulado({ params }: PageProps<"/pago/simulado
   if (!pagosSimulados()) notFound();
   const { token } = await params;
   const o = await db.order.findUnique({ where: { publicToken: token }, include: { restaurant: true } });
-  if (!o) notFound();
+  const r = o ? null : await db.reservation.findUnique({ where: { publicToken: token }, include: { restaurant: true } });
+  const pago = o
+    ? { local: o.restaurant.name, que: `pedido #${o.number}`, monto: o.total }
+    : r
+      ? { local: r.restaurant.name, que: `seña de la reserva de ${r.customerName}`, monto: r.deposit }
+      : notFound();
   return (
     <main className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center gap-4 p-5">
       <p className="rounded-[10px] bg-mostaza-claro px-3 py-2.5 text-sm font-semibold">Pago de prueba: acá iría Mercado Pago.</p>
       <div className="ticket flex flex-col gap-2 px-5 pt-5 pb-10">
-        <span className="text-gris">{o.restaurant.name} · pedido #{o.number}</span>
-        <strong className="font-display text-4xl font-extrabold">$ {o.total.toLocaleString("es-AR")}</strong>
+        <span className="text-gris">{pago.local} · {pago.que}</span>
+        <strong className="font-display text-4xl font-extrabold">$ {pago.monto.toLocaleString("es-AR")}</strong>
       </div>
       <form action={pagoSimulado} className="flex flex-col gap-2">
         <input type="hidden" name="token" value={token} />

@@ -45,6 +45,7 @@ Pruebas: `npm test` (usan su propia base, `prisma/test.db`). Las reglas del pane
 - `/`: el cliente ve los locales publicados (buscar, abiertos ahora) y sus pedidos del día.
 - `/l/<local>`: carta con carrito de un solo local; `/l/<local>/pedido`: nombre y teléfono, sin cuenta, y pago.
 - `/p/<token>`: seguimiento del pedido en vivo, con el número para retirar y reintento si el pago falla.
+- `/l/<local>/reservar`: día, hora y personas; si no hay mesa sugiere otros horarios; seña si el local la pide. `/r/<token>`: estado de la reserva y cancelar (si cancela el cliente, la seña queda para el local).
 - Pagos: hasta que esté Mercado Pago (bloque 8), fuera de producción se usa un pago simulado (`/pago/simulado/...`). En producción se puede forzar con `PAGOS_SIMULADOS=1`.
 
 Jerarquía: administrador → locales (un dueño por local, por ahora) → clientes de cada local.
