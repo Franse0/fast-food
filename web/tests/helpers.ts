@@ -3,7 +3,7 @@ import { db } from "../src/lib/db";
 import { crearLocal } from "../src/lib/admin-service";
 
 export async function limpiar() {
-  for (const t of ["statusChange", "payment", "orderItem", "order", "reservation", "activityLog", "session", "benefit", "diningTable", "product", "category", "restaurantStaff", "restaurantCustomer", "restaurant", "platformSetting", "user"]) {
+  for (const t of ["benefitUse", "membership", "statusChange", "payment", "orderItem", "order", "reservation", "activityLog", "session", "benefit", "diningTable", "product", "category", "restaurantStaff", "restaurantCustomer", "restaurant", "platformSetting", "user"]) {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     await (db as any)[t].deleteMany();
   }

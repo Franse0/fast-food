@@ -28,6 +28,9 @@ export async function login(_: LoginState, formData: FormData): Promise<LoginSta
 
   await createSession(user.id);
   await logActivity({ actorId: user.id, action: "ingresar", entity: "usuario", entityId: user.id });
+  // Un cliente que venía de un local vuelve ahí. Solo rutas internas.
+  const volver = String(formData.get("volver") ?? "");
+  if (user.role === "CUSTOMER" && /^\/(l\/[a-z0-9-]+\/socio|socio)$/.test(volver)) redirect(volver);
   redirect(inicioDe(user));
 }
 

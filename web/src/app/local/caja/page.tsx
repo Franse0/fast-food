@@ -23,7 +23,10 @@ export default async function CajaPage({ searchParams }: PageProps<"/local/caja"
   return (
     <>
       <header className="flex flex-col gap-3">
-        <h1 className="titulo">Caja</h1>
+        <div className="flex items-center justify-between gap-3">
+          <h1 className="titulo">Caja</h1>
+          {r.clubEnabled && <Link href="/local/socios" className="btn px-3.5 text-sm">Validar socio</Link>}
+        </div>
         <nav aria-label="Día" className="flex items-center justify-between gap-2 rounded-2xl bg-white p-1.5">
           <Link href={otroDia(-1)} aria-label="Día anterior" className="grid size-11 place-items-center rounded-xl no-underline">‹</Link>
           <span className="text-center font-display text-lg font-bold first-letter:uppercase">{diaLargo(base)}</span>

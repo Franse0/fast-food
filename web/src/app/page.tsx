@@ -32,7 +32,11 @@ export default async function Home({ searchParams }: PageProps<"/">) {
         <div className="mx-auto flex max-w-xl flex-col gap-3">
           <div className="flex items-center justify-between">
             <span className="font-display text-lg font-bold">Fast food</span>
-            <Link href="/ingresar" className="text-sm font-semibold">Soy un local</Link>
+            {user?.role === "CUSTOMER" ? (
+              <Link href="/socio" className="text-sm font-semibold">Mis credenciales</Link>
+            ) : (
+              <Link href="/ingresar" className="text-sm font-semibold">Soy un local</Link>
+            )}
           </div>
           <h1 className="font-display text-[40px] leading-[0.95] font-extrabold tracking-[-0.03em]">¿Qué pedimos hoy?</h1>
           <form role="search" className="flex flex-col gap-2">

@@ -3,7 +3,7 @@
 import { startTransition, useActionState } from "react";
 import { login } from "./actions";
 
-export function LoginForm() {
+export function LoginForm({ volver }: { volver?: string }) {
   const [state, action, pending] = useActionState(login, undefined);
   return (
     <form
@@ -14,6 +14,7 @@ export function LoginForm() {
         startTransition(() => action(data));
       }}
     >
+      {volver && <input type="hidden" name="volver" value={volver} />}
       <div>
         <label className="etiqueta mb-1.5" htmlFor="email">Email</label>
         <input className="campo" id="email" name="email" type="email" autoComplete="email" required />
