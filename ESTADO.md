@@ -291,6 +291,45 @@ Una función por línea. Entre corchetes, los otros bloques que la comparten.
 - Rechazo y cancelación disparan la devolución según política [7]
 - Estado visible igual para cliente y local, en tiempo real [2, 3, 4]
 
+### Bloque 7 · Piezas compartidas (pagos, avisos, usuarios)
+
+**Usuarios**
+
+- Registro de cliente con email o Google [3, 4, 5]
+- Compra como invitado si se decide (P1) [3]
+- Inicio de sesión, cierre y recuperar contraseña [1, 3, 4, 5]
+- Perfil del cliente: nombre, teléfono, medios de pago guardados [3, 4, 5]
+- Usuarios del local con roles y permisos [1, 2]
+- Administrador de la plataforma (revisar locales, soporte) [1]
+- Borrar cuenta y datos personales
+
+**Pagos**
+
+- Integración con pasarela (ej. Mercado Pago) [1]
+- Cobro de pedido [3]
+- Cobro de seña [4]
+- Cobro de suscripción recurrente [5]
+- Devolución total o parcial [2, 3, 4]
+- Comisión de la plataforma por operación (a definir)
+- Liquidación al local: cuándo y cómo (P7) [2]
+- Registro de todos los movimientos [2]
+- Webhooks de confirmación de pago y manejo de pagos duplicados
+
+**Avisos**
+
+- Canal: email, push o WhatsApp (a definir)
+- Pedido aceptado, listo o rechazado [3, 6]
+- Reserva confirmada, rechazada, recordatorio y cancelada [4, 6]
+- Suscripción: bienvenida, pago fallido, vencimiento [5]
+- Aviso al local de pedido o reserva nueva [2]
+- Plantillas de mensajes editables
+
+**Comunes**
+
+- Términos y condiciones y política de privacidad
+- Zona horaria y moneda (ARS)
+- Registro de actividad para soporte
+
 ## Preguntas abiertas
 
 | # | Pregunta | Bloque | Respuesta |
