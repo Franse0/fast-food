@@ -264,6 +264,33 @@ Una función por línea. Entre corchetes, los otros bloques que la comparten.
 - Ver altas, bajas e ingresos por suscripciones [2]
 - Enviar novedades a los socios [7]
 
+### Bloque 6 · Estados del pedido y de la reserva
+
+**Pedido**
+
+- Estados: Pagado → En preparación → Listo → Retirado [2, 3]
+- Salida: Rechazado (desde Pagado o En preparación) [2, 3]
+- Estado previo Pago pendiente o Pago fallido hasta que se acredita [3, 7]
+- Quién mueve cada estado: el sistema pasa a Pagado, el local hace el resto [2]
+- Qué pasa si nunca se retira (no retirado, a definir) [2]
+- Cancelación por parte del cliente: permitida o no, hasta qué estado
+
+**Reserva**
+
+- Estados: Pendiente → Confirmada → Llegó / No vino [2, 4]
+- Salidas: Rechazada (por el local) o Cancelada (por cliente o local) [2, 4]
+- Estado Seña pendiente si pide seña y todavía no se acreditó [4, 7]
+- Vencimiento: Pendiente que el local no responde en X tiempo [2, 4]
+- Pasar a No vino automático después de la tolerancia [2, 4]
+
+**Reglas comunes**
+
+- Transiciones permitidas definidas (no se puede saltear ni volver atrás)
+- Cada cambio guarda fecha, hora y quién lo hizo [2]
+- Cada cambio dispara el aviso que corresponde [7]
+- Rechazo y cancelación disparan la devolución según política [7]
+- Estado visible igual para cliente y local, en tiempo real [2, 3, 4]
+
 ## Preguntas abiertas
 
 | # | Pregunta | Bloque | Respuesta |
