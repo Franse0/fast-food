@@ -11,7 +11,7 @@ Entre corchetes, los otros bloques que comparten la función.
 | 1 | Alta del local | En curso | Registro del local (cuenta y datos) [7] · Carga de carta y precios · Carga de mesas [4] · Beneficios para socios [5] · Seña sí/no y monto [4] · Conectar cuenta de cobro [7] · Publicar el local (visible en la app) [3, 4, 5] |
 | 2 | Día a día del local | En curso | Panel de pedidos: ver los entrantes [3] · Pasar pedido a En preparación y a Listo [3, 6] · Rechazar pedido y devolver el pago [3, 6, 7] · Panel de pagos: cobros recibidos por pedido, seña y suscripción [7] · Panel de reservas: ver las del día [4] · Confirmar o rechazar reserva [4, 6] · Marcar llegó / no vino [4, 6] · Aviso al cliente en cada cambio [7] |
 | 3 | Pedido para retirar | En curso | Lista de locales publicados [1, 4, 5] · Ver carta y precios de un local [1] · Armar el pedido (carrito) · Pagar el pedido [7] · Reintentar si el pago falla [7] · Seguir el estado del pedido [6] · Aviso de pedido listo [2, 7] · Devolución si el local rechaza [2, 7] · Marcar retirado [2, 6] |
-| 4 | Reserva | Pendiente | — |
+| 4 | Reserva | En curso | Elegir local [1, 3, 5] · Elegir día, hora y cantidad de personas · Ver disponibilidad según mesas cargadas [1] · Sugerir otros horarios si no hay mesa · Pagar seña si el local la pide [1, 7] · Confirmación o rechazo del local con aviso [2, 7] · Devolución de seña si rechaza [2, 7] · Cancelar la reserva [6] · Llegó / no vino [2, 6] |
 | 5 | Hacerse socio | Pendiente | — |
 | 6 | Estados del pedido y de la reserva | Pendiente | — |
 | 7 | Piezas compartidas (pagos, avisos, usuarios) | Pendiente | — |
@@ -187,6 +187,46 @@ Una función por línea. Entre corchetes, los otros bloques que la comparten.
 - Repetir un pedido anterior
 - Calificar el pedido (opcional, a definir)
 
+### Bloque 4 · Reserva
+
+**Elegir**
+
+- Elegir local desde el listado o la ficha [1, 3]
+- Elegir día en calendario (respeta anticipación mínima y máxima) [1]
+- Elegir cantidad de personas [1]
+- Ver horarios disponibles según mesas y turnos [1]
+- Si no hay lugar, sugerir otros horarios o días
+- Elegir sector si el local lo ofrece (salón, vereda) [1]
+- Nota para el local (ocasión, necesidades)
+
+**Datos y seña**
+
+- Nombre, teléfono y email del que reserva [7]
+- Mostrar política de seña y cancelación antes de pagar [1]
+- Pagar seña si el local la pide [1, 7]
+- Reintentar si el pago de la seña falla [7]
+- Aplicar beneficio de socio (ej. sin seña o prioridad) [5]
+
+**Confirmación**
+
+- Reserva queda Pendiente hasta que el local responda [2, 6]
+- Confirmación automática opcional del local [1, 2]
+- Aviso de confirmación o rechazo [2, 7]
+- Devolución de seña si el local rechaza [2, 7]
+
+**Antes de ir**
+
+- Recordatorio el día de la reserva [7]
+- Ver mis reservas [7]
+- Modificar día, hora o personas (sujeto a disponibilidad)
+- Cancelar con o sin devolución según política (P2) [6, 7]
+
+**El día**
+
+- Local marca Llegó o No vino [2, 6]
+- Seña se descuenta de la cuenta o queda para el local si no vino (P3) [2, 7]
+- Tolerancia de demora antes de liberar la mesa [1, 2]
+
 ## Preguntas abiertas
 
 | # | Pregunta | Bloque | Respuesta |
@@ -210,3 +250,4 @@ Una función por línea. Entre corchetes, los otros bloques que la comparten.
 - 2026-12-10 · Bloque 1 (Alta del local) en curso: funciones identificadas. Pregunta abierta: P6.
 - 2026-12-10 · Bloque 2 (Día a día del local) en curso: funciones identificadas. Preguntas abiertas: P7.
 - 2026-12-10 · Bloque 3 (Pedido para retirar) en curso: funciones identificadas. Preguntas abiertas: P1.
+- 2026-12-10 · Bloque 4 (Reserva) en curso: funciones identificadas. Preguntas abiertas: P2, P3.
