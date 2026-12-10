@@ -28,6 +28,7 @@ model User {
   customerOf        RestaurantCustomer[]
   activities        ActivityLog[]
   staffOf           RestaurantStaff[]
+  memberships       Membership[]
 }
 
 model Session {
@@ -83,6 +84,7 @@ model Restaurant {
   orders       Order[]
   reservations Reservation[]
   payments     Payment[]
+  memberships  Membership[]
 
   @@index([ownerId])
 }
@@ -146,6 +148,7 @@ model Benefit {
   title        String
   detail       String?
   restaurant   Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  uses         BenefitUse[]
 
   @@index([restaurantId])
 }
@@ -266,4 +269,33 @@ model Payment {
 
   @@index([restaurantId, createdAt])
   @@index([refId])
+}
+
+// Socio de un local (D3: pago mensual con renovación automática; D4: credencial QR con su código).
+// PENDING_PAYMENT → ACTIVE → CANCELLED (sigue vigente hasta el fin del período) → EXPIRED
+model Membership {
+  id           String       @id @default(cuid())
+  restaurantId String
+  userId       String
+  code         String       @unique
+  status       String       @default("PENDING_PAYMENT")
+  price        Int
+  periodEnd    DateTime?
+  createdAt    DateTime     @default(now())
+  restaurant   Restaurant   @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  user         User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  uses         BenefitUse[]
+
+  @@index([restaurantId, status])
+  @@index([userId])
+}
+
+model BenefitUse {
+  id           String     @id @default(cuid())
+  membershipId String
+  benefitId    String?
+  actorId      String?
+  createdAt    DateTime   @default(now())
+  membership   Membership @relation(fields: [membershipId], references: [id], onDelete: Cascade)
+  benefit      Benefit?   @relation(fields: [benefitId], references: [id], onDelete: SetNull)
 }
