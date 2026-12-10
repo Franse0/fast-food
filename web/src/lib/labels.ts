@@ -57,6 +57,7 @@ const ACTIONS: Record<string, string> = {
   local_cobro: "Cargó la cuenta de cobro",
   equipo_sumar: "Sumó a alguien al equipo",
   equipo_quitar: "Quitó a alguien del equipo",
+  club_uso: "Registró un beneficio de socio",
 };
 
 export function actionLabel(action: string) {

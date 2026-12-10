@@ -2,7 +2,8 @@ import { redirect } from "next/navigation";
 import { getCurrentUser, inicioDe } from "@/lib/session";
 import { LoginForm } from "./login-form";
 
-export default async function IngresarPage() {
+export default async function IngresarPage({ searchParams }: PageProps<"/ingresar">) {
+  const { volver } = await searchParams;
   const user = await getCurrentUser();
   if (user) redirect(inicioDe(user));
   return (
@@ -12,7 +13,10 @@ export default async function IngresarPage() {
           <p className="font-display text-lg font-bold">Fast food</p>
           <h1 className="font-display text-[48px] leading-[0.95] font-extrabold tracking-[-0.03em]">Ingresar</h1>
         </div>
-        <LoginForm />
+        <LoginForm volver={typeof volver === "string" ? volver : undefined} />
+        {typeof volver === "string" && (
+          <p className="text-center">¿No tenés cuenta? <a href={`/cuenta/crear?volver=${encodeURIComponent(volver)}`} className="font-semibold">Creá una</a></p>
+        )}
       </div>
     </main>
   );
