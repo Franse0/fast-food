@@ -10,7 +10,7 @@ let otro: Awaited<ReturnType<typeof armarLocal>>;
 
 async function pedidoPagado(restaurantId: string, total = 5000, number = 1) {
   const o = await db.order.create({
-    data: { restaurantId, number, customerName: "Juan", customerPhone: "298", status: "PAID", total, prepMinutes: 20, items: { create: [{ name: "Carne", price: total, qty: 1 }] } },
+    data: { restaurantId, number, publicToken: `t-${restaurantId}-${number}`, customerName: "Juan", customerPhone: "298", status: "PAID", total, prepMinutes: 20, items: { create: [{ name: "Carne", price: total, qty: 1 }] } },
   });
   await db.payment.create({ data: { restaurantId, kind: "ORDER", refId: o.id, amount: total, method: "MP" } });
   return o;
