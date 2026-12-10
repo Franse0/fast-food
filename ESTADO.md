@@ -358,7 +358,8 @@ Base: el repo `cobrada` (Franse0), que ya cobra con Mercado Pago en nombre de ca
 - Renovar el token antes de que venza y, si Mercado Pago deja de aceptarlo, marcar «Hay que reconectar Mercado Pago» (cobrada) [2, 3]
 - Una cuenta de Mercado Pago pertenece a un solo dueño (índice único) (cobrada) [1, 2]
 - Cobro de pedido y de seña online con Checkout Pro, creado con el token del local: la plata entra directo a la cuenta del local (D5) (nuevo: cobrada cobra con QR en la caja) [4, 5]
-- Comisión de la plataforma descontada en el momento del pago, con `marketplace_fee` en el mismo cobro: al local le llega ya sin la comisión (monto a definir) (nuevo) [1]
+- Al local le llega cada pago completo: la comisión de la plataforma no se descuenta en cada cobro (sin `marketplace_fee`) [3]
+- Comisión de la plataforma calculada en el resumen del día del local, sobre lo cobrado (monto a definir) (nuevo) [1, 3]
 - Local sin Mercado Pago: el cliente paga por transferencia a su CBU/alias y el local confirma que la recibió (D5) (nuevo) [2, 3]
 - Cobro de suscripción mensual de socio con suscripción de Mercado Pago creada con el token del local (D3) (nuevo) [6]
 - Abono de los locales a la plataforma, si se cobra: plan de suscripción de Mercado Pago sin programar, como cobrada (`docs/suscripcion-mercado-pago.md`) [1]
@@ -420,5 +421,5 @@ Base: el repo `cobrada` (Franse0), que ya cobra con Mercado Pago en nombre de ca
 - 2026-12-10 · Francisco respondió P1, P2, P3, P4 y P7; P5 se resolvió con lo habitual (credencial QR). Decisiones D1 a D5 cargadas en las funciones.
 - 2026-12-10 · P6 respondida: el local se publica directo (D6). No quedan preguntas abiertas.
 - 2026-12-10 · Se suma el Panel de administrador como bloque 1, a pedido de Francisco: es la primera parte. Los demás bloques corren un número (Alta del local pasa a 2, …, Piezas compartidas a 8). Las líneas anteriores del registro usan la numeración vieja.
-- 2026-12-10 · Pagos del bloque 8 revisados contra `cobrada`: se reutiliza la conexión OAuth, los tokens cifrados, la renovación, los webhooks, la idempotencia y el desglose; es nuevo el cobro online con Checkout Pro, la comisión (`marketplace_fee`), las devoluciones, la suscripción de socio y la transferencia.
-- 2026-12-10 · Un local por dueño por ahora; varios locales por dueño queda para más adelante. La comisión de la plataforma se descuenta en el momento del pago.
+- 2026-12-10 · Pagos del bloque 8 revisados contra `cobrada`: se reutiliza la conexión OAuth, los tokens cifrados, la renovación, los webhooks, la idempotencia y el desglose; es nuevo el cobro online con Checkout Pro, la comisión, las devoluciones, la suscripción de socio y la transferencia.
+- 2026-12-10 · Un local por dueño por ahora; varios locales por dueño queda para más adelante. La comisión de la plataforma no se descuenta en cada pago: se calcula en el resumen del día.
