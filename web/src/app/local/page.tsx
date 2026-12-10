@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { db } from "@/lib/db";
 import { requireLocal } from "@/lib/session";
-import { pasosParaPublicar, ROLES_EQUIPO } from "@/lib/local-service";
+import { redirect } from "next/navigation";
+import { pasosParaPublicar } from "@/lib/local-service";
 import { ActionForm } from "@/components/action-form";
 import { SelloEstado } from "@/components/sello";
 import { logout } from "@/app/ingresar/actions";
@@ -33,15 +34,7 @@ function Paso({ href, label, sub, ok }: { href: string; label: string; sub: stri
 export default async function MiLocalPage() {
   const { user, restaurant: r, rol } = await requireLocal({ gestion: false });
 
-  if (rol === "KITCHEN" || rol === "CASHIER") {
-    return (
-      <>
-        <h1 className="titulo">{r.name}</h1>
-        <p className="tarjeta">Sos parte del equipo ({ROLES_EQUIPO[rol]}). Tu pantalla de pedidos y caja llega muy pronto.</p>
-        <form action={logout}><button className="btn-claro w-full">Salir</button></form>
-      </>
-    );
-  }
+  if (rol === "KITCHEN" || rol === "CASHIER") redirect("/local/pedidos");
 
   const [pasos, mesas, beneficios, equipo] = await Promise.all([
     pasosParaPublicar(r.id),
