@@ -72,22 +72,22 @@ Una función por línea. Entre corchetes, los otros bloques que la comparten.
 
 - Activar o no el programa de socios [5]
 - Crear beneficios (descuento, producto gratis, prioridad en reservas) [5]
-- Definir precio y frecuencia de la suscripción si se paga [5, 7]
+- Definir el precio mensual de la suscripción (D3) [5, 7]
 - Condiciones de uso de cada beneficio (días, topes) [5]
 
 **Seña y cobros**
 
 - Elegir si las reservas piden seña [4]
 - Monto de la seña: fijo o por persona [4, 7]
-- Política de devolución de seña (cancelación, no vino) [4, 6]
-- Conectar cuenta de cobro (ej. Mercado Pago) [7]
+- Aviso al cliente de que la seña no se devuelve si cancela o no va (D2) [4, 6]
+- Conectar cuenta de Mercado Pago o cargar datos para transferencia (CBU/alias) (D5) [7]
 - Datos fiscales para facturación [7]
 
 **Publicación**
 
 - Checklist de lo mínimo para publicar (datos, carta, horario, cobro)
 - Vista previa de cómo lo ve el cliente [3]
-- Enviar a revisión o publicar directo (según P6)
+- Enviar a revisión o publicar directo (según P6, abierta)
 - Publicar, despublicar o pausar el local [3, 4, 5]
 
 ### Bloque 2 · Día a día del local
@@ -120,13 +120,13 @@ Una función por línea. Entre corchetes, los otros bloques que la comparten.
 
 - Ver cobros por pedido, seña y suscripción [7]
 - Ver devoluciones hechas [7]
-- Ver saldo y próximas liquidaciones [7]
+- Ver lo cobrado por Mercado Pago y por transferencia (D5) [7]
 - Exportar movimientos (CSV o Excel)
 - Cierre de caja del día
 
 **Socios en el local**
 
-- Buscar y validar un socio en el mostrador [5]
+- Escanear el QR del socio o buscar su código para validarlo (D4) [5]
 - Registrar el uso de un beneficio [5]
 
 **Reportes**
@@ -168,7 +168,7 @@ Una función por línea. Entre corchetes, los otros bloques que la comparten.
 
 **Datos y pago**
 
-- Pedir como invitado o con cuenta (según P1) [7]
+- Pedir como invitado, sin cuenta (D1) [7]
 - Nombre y teléfono para el retiro [7]
 - Pagar con medio online [7]
 - Reintentar si el pago falla, sin duplicar el pedido [7]
@@ -202,7 +202,7 @@ Una función por línea. Entre corchetes, los otros bloques que la comparten.
 **Datos y seña**
 
 - Nombre, teléfono y email del que reserva [7]
-- Mostrar política de seña y cancelación antes de pagar [1]
+- Avisar antes de pagar que la seña no se devuelve si cancela o no va (D2) [1]
 - Pagar seña si el local la pide [1, 7]
 - Reintentar si el pago de la seña falla [7]
 - Aplicar beneficio de socio (ej. sin seña o prioridad) [5]
@@ -219,12 +219,12 @@ Una función por línea. Entre corchetes, los otros bloques que la comparten.
 - Recordatorio el día de la reserva [7]
 - Ver mis reservas [7]
 - Modificar día, hora o personas (sujeto a disponibilidad)
-- Cancelar con o sin devolución según política (P2) [6, 7]
+- Cancelar la reserva; la seña queda para el local (D2) [6, 7]
 
 **El día**
 
 - Local marca Llegó o No vino [2, 6]
-- Seña se descuenta de la cuenta o queda para el local si no vino (P3) [2, 7]
+- Si no vino, la seña queda para el local (D2) [2, 7]
 - Tolerancia de demora antes de liberar la mesa [1, 2]
 
 ### Bloque 5 · Hacerse socio
@@ -233,19 +233,19 @@ Una función por línea. Entre corchetes, los otros bloques que la comparten.
 
 - Ver qué locales tienen programa de socios [1, 3]
 - Ver beneficios y condiciones de un local [1]
-- Ver precio y frecuencia de la suscripción (P4) [1]
+- Ver el precio mensual de la suscripción (D3) [1]
 
 **Alta**
 
 - Crear usuario o iniciar sesión [7]
 - Aceptar términos del programa
-- Pagar la suscripción si corresponde [7]
+- Pagar la suscripción mensual (D3) [7]
 - Débito automático y renovación [7]
 - Aviso de bienvenida con sus beneficios [7]
 
 **Usar**
 
-- Carnet o código de socio en la app (QR o número) para validar en el local (P5) [2]
+- Credencial de socio con QR y código en la app, para mostrar en el local (D4) [2]
 - Ver beneficios disponibles y usados
 - Aplicar beneficio en pedidos y reservas [3, 4]
 - Aviso de beneficios nuevos o promociones del local [7]
@@ -260,7 +260,7 @@ Una función por línea. Entre corchetes, los otros bloques que la comparten.
 **Del lado del local**
 
 - Lista de socios con estado (activo, vencido, cancelado) [2]
-- Validar socio y registrar uso de beneficio [2]
+- Escanear el QR o buscar el código, validar el socio y registrar el uso del beneficio (D4) [2]
 - Ver altas, bajas e ingresos por suscripciones [2]
 - Enviar novedades a los socios [7]
 
@@ -288,7 +288,7 @@ Una función por línea. Entre corchetes, los otros bloques que la comparten.
 - Transiciones permitidas definidas (no se puede saltear ni volver atrás)
 - Cada cambio guarda fecha, hora y quién lo hizo [2]
 - Cada cambio dispara el aviso que corresponde [7]
-- Rechazo y cancelación disparan la devolución según política [7]
+- Rechazo o cancelación del local disparan la devolución; si cancela el cliente o no va, la seña queda para el local (D2) [7]
 - Estado visible igual para cliente y local, en tiempo real [2, 3, 4]
 
 ### Bloque 7 · Piezas compartidas (pagos, avisos, usuarios)
@@ -296,7 +296,7 @@ Una función por línea. Entre corchetes, los otros bloques que la comparten.
 **Usuarios**
 
 - Registro de cliente con email o Google [3, 4, 5]
-- Compra como invitado si se decide (P1) [3]
+- Compra como invitado, sin cuenta (D1) [3]
 - Inicio de sesión, cierre y recuperar contraseña [1, 3, 4, 5]
 - Perfil del cliente: nombre, teléfono, medios de pago guardados [3, 4, 5]
 - Usuarios del local con roles y permisos [1, 2]
@@ -308,10 +308,10 @@ Una función por línea. Entre corchetes, los otros bloques que la comparten.
 - Integración con pasarela (ej. Mercado Pago) [1]
 - Cobro de pedido [3]
 - Cobro de seña [4]
-- Cobro de suscripción recurrente [5]
+- Cobro de suscripción mensual recurrente (D3) [5]
 - Devolución total o parcial [2, 3, 4]
 - Comisión de la plataforma por operación (a definir)
-- Liquidación al local: cuándo y cómo (P7) [2]
+- La plata le llega al local por Mercado Pago o transferencia (D5) [2]
 - Registro de todos los movimientos [2]
 - Webhooks de confirmación de pago y manejo de pagos duplicados
 
@@ -334,17 +334,22 @@ Una función por línea. Entre corchetes, los otros bloques que la comparten.
 
 | # | Pregunta | Bloque | Respuesta |
 |---|----------|--------|-----------|
-| P1 | ¿Hace falta cuenta para pedir? | 3 | — |
-| P2 | Si cancela antes de ir, ¿se devuelve la seña? | 4 | — |
-| P3 | Si no vino, ¿el local se queda con la seña? | 4 | — |
-| P4 | ¿La suscripción se paga? ¿Cada cuánto? | 5 | — |
-| P5 | ¿Cómo comprueba el local que alguien es socio? | 5 | — |
+| P1 | ¿Hace falta cuenta para pedir? | 3 | No. Se pide como invitado. |
+| P2 | Si cancela antes de ir, ¿se devuelve la seña? | 4 | No, se la queda el local. |
+| P3 | Si no vino, ¿el local se queda con la seña? | 4 | Sí, se la queda el local. |
+| P4 | ¿La suscripción se paga? ¿Cada cuánto? | 5 | Sí, se paga mensual. |
+| P5 | ¿Cómo comprueba el local que alguien es socio? | 5 | El socio muestra su credencial con QR en la app y el local la escanea o busca su código para validarla. |
 | P6 | ¿Alguien revisa al local antes de publicarlo? | 1 | — |
-| P7 | ¿Cuándo y cómo le llega la plata al local? | 2 | — |
+| P7 | ¿Cuándo y cómo le llega la plata al local? | 2 | Por Mercado Pago o transferencia. |
 
 ## Decisiones
 
-(ninguna todavía)
+- D1 · Para pedir no hace falta cuenta: compra como invitado con nombre y teléfono (P1).
+- D2 · Si el cliente cancela la reserva o no va, la seña queda para el local. Solo se devuelve si el local rechaza o cancela (P2, P3).
+- D3 · La suscripción de socio se paga y es mensual, con renovación automática (P4).
+- D4 · El socio se valida con una credencial QR en la app; el local la escanea o busca el código (P5).
+- D5 · La plata le llega al local por Mercado Pago o transferencia (P7).
+- P6 sigue abierta.
 
 ## Registro
 
@@ -358,3 +363,4 @@ Una función por línea. Entre corchetes, los otros bloques que la comparten.
 - 2026-12-10 · Bloque 6 (Estados del pedido y de la reserva) en curso: funciones identificadas. Preguntas abiertas: P2, P3.
 - 2026-12-10 · Bloque 7 (Piezas compartidas (pagos, avisos, usuarios)) en curso: funciones identificadas. Preguntas abiertas: P1, P4, P7.
 - 2026-12-10 · Plan de los bloques 1 a 7 aprobado por Francisco y cerrado. Falta implementar.
+- 2026-12-10 · Francisco respondió P1, P2, P3, P4 y P7; P5 se resolvió con lo habitual (credencial QR). Decisiones D1 a D5 cargadas en las funciones. P6 sigue abierta.
