@@ -13,7 +13,7 @@ Entre corchetes, los otros bloques que comparten la función.
 | 3 | Pedido para retirar | En curso | Lista de locales publicados [1, 4, 5] · Ver carta y precios de un local [1] · Armar el pedido (carrito) · Pagar el pedido [7] · Reintentar si el pago falla [7] · Seguir el estado del pedido [6] · Aviso de pedido listo [2, 7] · Devolución si el local rechaza [2, 7] · Marcar retirado [2, 6] |
 | 4 | Reserva | En curso | Elegir local [1, 3, 5] · Elegir día, hora y cantidad de personas · Ver disponibilidad según mesas cargadas [1] · Sugerir otros horarios si no hay mesa · Pagar seña si el local la pide [1, 7] · Confirmación o rechazo del local con aviso [2, 7] · Devolución de seña si rechaza [2, 7] · Cancelar la reserva [6] · Llegó / no vino [2, 6] |
 | 5 | Hacerse socio | En curso | Elegir local [1, 3, 4] · Ver beneficios del local [1] · Crear usuario o iniciar sesión [7] · Suscribirse [7] · Usar beneficios en el local · Comprobar que alguien es socio · Lista de socios para el local [2] |
-| 6 | Estados del pedido y de la reserva | Pendiente | — |
+| 6 | Estados del pedido y de la reserva | En curso | Estados del pedido: Pagado → En preparación → Listo → Retirado, o Rechazado [2, 3] · Estados de la reserva: Pendiente → Confirmada → Llegó / No vino, o Rechazada / Cancelada [2, 4] · Quién puede mover cada estado (cliente o local) · Aviso al cliente en cada cambio [7] · Devolución de dinero al pasar a Rechazado o Rechazada [7] · Historial de cambios con fecha y hora |
 | 7 | Piezas compartidas (pagos, avisos, usuarios) | Pendiente | — |
 
 ## Qué dice el diagrama de cada bloque
@@ -264,6 +264,33 @@ Una función por línea. Entre corchetes, los otros bloques que la comparten.
 - Ver altas, bajas e ingresos por suscripciones [2]
 - Enviar novedades a los socios [7]
 
+### Bloque 6 · Estados del pedido y de la reserva
+
+**Pedido**
+
+- Estados: Pagado → En preparación → Listo → Retirado [2, 3]
+- Salida: Rechazado (desde Pagado o En preparación) [2, 3]
+- Estado previo Pago pendiente o Pago fallido hasta que se acredita [3, 7]
+- Quién mueve cada estado: el sistema pasa a Pagado, el local hace el resto [2]
+- Qué pasa si nunca se retira (no retirado, a definir) [2]
+- Cancelación por parte del cliente: permitida o no, hasta qué estado
+
+**Reserva**
+
+- Estados: Pendiente → Confirmada → Llegó / No vino [2, 4]
+- Salidas: Rechazada (por el local) o Cancelada (por cliente o local) [2, 4]
+- Estado Seña pendiente si pide seña y todavía no se acreditó [4, 7]
+- Vencimiento: Pendiente que el local no responde en X tiempo [2, 4]
+- Pasar a No vino automático después de la tolerancia [2, 4]
+
+**Reglas comunes**
+
+- Transiciones permitidas definidas (no se puede saltear ni volver atrás)
+- Cada cambio guarda fecha, hora y quién lo hizo [2]
+- Cada cambio dispara el aviso que corresponde [7]
+- Rechazo y cancelación disparan la devolución según política [7]
+- Estado visible igual para cliente y local, en tiempo real [2, 3, 4]
+
 ## Preguntas abiertas
 
 | # | Pregunta | Bloque | Respuesta |
@@ -289,3 +316,4 @@ Una función por línea. Entre corchetes, los otros bloques que la comparten.
 - 2026-12-10 · Bloque 3 (Pedido para retirar) en curso: funciones identificadas. Preguntas abiertas: P1.
 - 2026-12-10 · Bloque 4 (Reserva) en curso: funciones identificadas. Preguntas abiertas: P2, P3.
 - 2026-12-10 · Bloque 5 (Hacerse socio) en curso: funciones identificadas. Preguntas abiertas: P4, P5.
+- 2026-12-10 · Bloque 6 (Estados del pedido y de la reserva) en curso: funciones identificadas. Preguntas abiertas: P2, P3.
