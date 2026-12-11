@@ -10,14 +10,17 @@ App de los locales gastronómicos. Por ahora tiene el **bloque 1: Panel de admin
 
 ## Arrancar en local
 
+Sirve igual en Windows (cmd o PowerShell), Mac y Linux:
+
 ```bash
 cd web
 npm install
-cp .env.example .env
-npx prisma migrate deploy
+npm run preparar
 npm run crear-admin -- tu@email.com "Tu nombre" "una-clave-de-8+"
 npm run dev
 ```
+
+`npm run preparar` crea el `.env` desde `.env.example` (si no está) y la base.
 
 Entrá a http://localhost:3000/ingresar con ese usuario. Está pensada para el celular.
 
