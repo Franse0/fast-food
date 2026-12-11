@@ -14,14 +14,14 @@ App de los locales gastronómicos. Por ahora tiene el **bloque 1: Panel de admin
 cd web
 npm install
 cp .env.example .env
-npx prisma migrate dev
+npx prisma migrate deploy
 npm run crear-admin -- tu@email.com "Tu nombre" "una-clave-de-8+"
 npm run dev
 ```
 
 Entrá a http://localhost:3000/ingresar con ese usuario. Está pensada para el celular.
 
-Pruebas: `npm test` (usan su propia base, `prisma/test.db`). Las reglas del panel están en `src/lib/admin-service.ts`.
+Pruebas: `npm test` (usan su propia base, `prisma/test.db`). Antes de juntar en main: `npm run verificar` (tipos, lint y build de producción). Las reglas del panel están en `src/lib/admin-service.ts`.
 
 ## Qué hay
 

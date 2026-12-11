@@ -7,10 +7,11 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "crear-admin": "tsx scripts/crear-admin.ts",
+    "crear-admin": "tsx --env-file=.env scripts/crear-admin.ts",
     "db:migrate": "prisma migrate dev",
     "postinstall": "prisma generate",
-    "test": "node scripts/test.mjs"
+    "test": "node scripts/test.mjs",
+    "verificar": "tsc --noEmit && eslint && next build"
   },
   "dependencies": {
     "@prisma/client": "^6.19.3",
