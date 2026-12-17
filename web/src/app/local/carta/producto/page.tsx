@@ -3,6 +3,7 @@ import { db } from "@/lib/db";
 import { requireLocal } from "@/lib/session";
 import { ActionForm } from "@/components/action-form";
 import { Volver } from "@/components/volver";
+import { GuardiaCambios } from "@/components/guardia-cambios";
 import { borrarProducto, guardarProducto } from "../../actions";
 
 export default async function ProductoPage({ searchParams }: PageProps<"/local/carta/producto">) {
@@ -14,10 +15,11 @@ export default async function ProductoPage({ searchParams }: PageProps<"/local/c
   ]);
   if (typeof id === "string" && !p) notFound();
   return (
-    <>
+    <div className="flex flex-col gap-5 lg:max-w-xl">
       <Volver href="/local/carta">Carta</Volver>
       <h1 className="titulo">{p ? p.name : "Nuevo producto"}</h1>
       <ActionForm action={guardarProducto} submitLabel="Guardar producto" buttonFull className="ticket flex flex-col gap-3 px-4 pt-4 pb-9">
+        <GuardiaCambios />
         {p && <input type="hidden" name="id" value={p.id} />}
         <label className="etiqueta">
           Categoría
@@ -41,11 +43,15 @@ export default async function ProductoPage({ searchParams }: PageProps<"/local/c
         </label>
       </ActionForm>
       {p && (
-        <form action={borrarProducto}>
-          <input type="hidden" name="id" value={p.id} />
-          <button className="btn-claro w-full border-rojo text-rojo">Borrar producto</button>
-        </form>
+        <details className="rounded-2xl border-2 border-rojo bg-white px-4">
+          <summary className="flex min-h-12 cursor-pointer items-center font-semibold text-rojo">Borrar producto…</summary>
+          <form action={borrarProducto} className="flex flex-col gap-2 pb-4">
+            <input type="hidden" name="id" value={p.id} />
+            <p className="text-sm">Se saca de la carta y no se puede deshacer. Si es por un rato, mejor ocultalo o marcalo sin stock.</p>
+            <button className="btn-peligro w-full">Sí, borrar {p.name}</button>
+          </form>
+        </details>
       )}
-    </>
+    </div>
   );
 }

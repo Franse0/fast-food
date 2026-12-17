@@ -4,6 +4,7 @@ import { z } from "zod";
 import { db } from "./db";
 import { hashPassword, temporaryPassword } from "./passwords";
 import { logActivity } from "./activity";
+import { precioConAumento } from "./precios";
 
 type Err = { error: string };
 type Ok = { ok: string };
@@ -141,11 +142,36 @@ export async function subirPrecios(actorId: string, restaurantId: string, pct: n
   const productos = await db.product.findMany({ where: { restaurantId } });
   await db.$transaction(
     productos.map((p) =>
-      db.product.update({ where: { id: p.id }, data: { price: Math.round((p.price * (1 + pct / 100)) / 10) * 10 } }),
+      db.product.update({ where: { id: p.id }, data: { price: precioConAumento(p.price, pct) } }),
     ),
   );
   await log(actorId, "carta_subir_precios", restaurantId, `${pct} %`);
   return { ok: `Subiste ${productos.length} precios un ${pct.toLocaleString("es-AR")} %.` } as Ok;
+}
+
+// Cambia un lugar el orden de un producto (dentro de su categoría) o de una categoría.
+// Renumera todo de 0 en adelante, así las posiciones repetidas o con huecos quedan prolijas.
+export async function moverEnCarta(actorId: string, restaurantId: string, tipo: "producto" | "categoria", id: string, dir: "arriba" | "abajo") {
+  const lista =
+    tipo === "categoria"
+      ? await db.category.findMany({ where: { restaurantId }, orderBy: [{ position: "asc" }, { id: "asc" }], select: { id: true } })
+      : await (async () => {
+          const p = await db.product.findFirst({ where: { id, restaurantId }, select: { categoryId: true } });
+          if (!p) return null;
+          return db.product.findMany({ where: { categoryId: p.categoryId }, orderBy: [{ position: "asc" }, { id: "asc" }], select: { id: true } });
+        })();
+  const i = lista?.findIndex((x) => x.id === id) ?? -1;
+  if (!lista || i < 0) return err(tipo === "categoria" ? "Esa categoría no es de tu carta." : "Ese producto no es de tu carta.");
+  const j = dir === "arriba" ? i - 1 : i + 1;
+  if (j < 0 || j >= lista.length) return { ok: "Ya está en ese lugar." } as Ok;
+  [lista[i], lista[j]] = [lista[j], lista[i]];
+  await db.$transaction(
+    lista.map((x, position) =>
+      tipo === "categoria" ? db.category.update({ where: { id: x.id }, data: { position } }) : db.product.update({ where: { id: x.id }, data: { position } }),
+    ),
+  );
+  await log(actorId, "carta_ordenar", restaurantId);
+  return { ok: "Orden guardado." } as Ok;
 }
 
 // ---------- Mesas y seña ----------

@@ -84,6 +84,12 @@ export async function subirPrecios(_: FormResult, f: FormData): Promise<FormResu
   return conLocal((a, r) => L.subirPrecios(a, r, n(f, "pct") ?? NaN));
 }
 
+export async function moverEnCarta(f: FormData) {
+  const tipo = s(f, "tipo") === "categoria" ? "categoria" : "producto";
+  const dir = s(f, "dir") === "arriba" ? "arriba" : "abajo";
+  await conLocal((a, r) => L.moverEnCarta(a, r, tipo, s(f, "id"), dir));
+}
+
 export async function agregarMesa(_: FormResult, f: FormData): Promise<FormResult> {
   return conLocal((a, r) => L.guardarMesa(a, r, { name: s(f, "name"), seats: n(f, "seats"), sector: s(f, "sector") }));
 }
