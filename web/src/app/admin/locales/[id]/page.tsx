@@ -6,6 +6,8 @@ import { actionLabel, formatPct } from "@/lib/labels";
 import { getDefaultCommission } from "@/lib/settings";
 import { ActionForm } from "@/components/action-form";
 import { SelloEstado } from "@/components/sello";
+import { AbrirLink, CopiarLink } from "@/components/copiar-link";
+import { appUrl } from "@/lib/avisos";
 import { resetPassword, setRestaurantStatus, updateRestaurant } from "../../actions";
 
 const fechaHora = (d: Date) =>
@@ -38,6 +40,9 @@ export default async function LocalPage({ params }: PageProps<"/admin/locales/[i
     }),
   ]);
   const pct = r.commissionPct ?? general;
+  const linkPublico = `${appUrl()}/l/${r.slug}`;
+  // El panel es el mismo para todos los locales: el dueño entra con su usuario y cae en /local.
+  const linkPanel = `${appUrl()}/ingresar`;
 
   // Lo mínimo para publicar. Carta, horarios y cobro se suman con el bloque 2 (Alta del local).
   const checklist = [
@@ -47,6 +52,7 @@ export default async function LocalPage({ params }: PageProps<"/admin/locales/[i
     { label: "Dueño con usuario activo", done: r.owner.active },
   ];
   const listos = checklist.filter((c) => c.done).length;
+  const publicado = r.status === "PUBLISHED";
 
   return (
     <>
@@ -61,6 +67,18 @@ export default async function LocalPage({ params }: PageProps<"/admin/locales/[i
           <SelloEstado status={r.status} />
         </div>
         <h1 className="font-display text-[32px] leading-[1.02] font-extrabold tracking-[-0.03em]">{r.name}</h1>
+        <div className="flex flex-col gap-0.5">
+          <div className="-my-1.5 flex items-center gap-1">
+            <a href={`/l/${r.slug}`} target="_blank" rel="noopener" className="min-w-0 text-[15px] font-semibold break-all">
+              {linkPublico}
+            </a>
+            <span className="flex flex-none">
+              <CopiarLink texto={linkPublico} className="text-tinta hover:bg-[#EFF0F3]" />
+              <AbrirLink href={`/l/${r.slug}`} className="text-tinta hover:bg-[#EFF0F3]" />
+            </span>
+          </div>
+          {r.status !== "PUBLISHED" && <p className="text-sm text-gris">El link anda cuando el local está publicado.</p>}
+        </div>
         {r.status === "PAUSED" && (
           <p className="rounded-[10px] bg-rojo-claro px-3 py-2.5 text-sm text-[#8E1526]">
             Motivo: <strong>{r.pauseReason ?? "sin anotar"}</strong>. No aparece en la app.
@@ -73,20 +91,26 @@ export default async function LocalPage({ params }: PageProps<"/admin/locales/[i
       </section>
 
       <section className="tarjeta flex flex-col gap-3">
-        <h2 className="subtitulo flex items-center justify-between">
-          Para publicar
-          <span className={`font-sans text-sm font-semibold ${listos === checklist.length ? "text-verde" : "text-rojo"}`}>{listos} de {checklist.length}</span>
-        </h2>
-        <ul className="flex flex-col gap-2 text-[15px]">
-          {checklist.map((c) => (
-            <li key={c.label} className="flex items-center gap-2.5">
-              <span aria-hidden="true" className={`grid size-5 flex-none place-items-center rounded-full text-xs font-bold text-white ${c.done ? "bg-verde" : "border-2 border-linea bg-white"}`}>{c.done ? "✓" : ""}</span>
-              <span className={c.done ? "" : "text-gris"}>{c.label}{c.done ? "" : " (falta)"}</span>
-            </li>
-          ))}
-          <li className="text-sm text-gris">Carta, horarios y cobro se suman con el alta del local.</li>
-        </ul>
-        <div className="punteada flex flex-col gap-2.5 pt-3 sm:flex-row">
+        {publicado ? (
+          <h2 className="subtitulo">Estado</h2>
+        ) : (
+          <>
+            <h2 className="subtitulo flex items-center justify-between">
+              Para publicar
+              <span className={`font-sans text-sm font-semibold ${listos === checklist.length ? "text-verde" : "text-rojo"}`}>{listos} de {checklist.length}</span>
+            </h2>
+            <ul className="flex flex-col gap-2 text-[15px]">
+              {checklist.map((c) => (
+                <li key={c.label} className="flex items-center gap-2.5">
+                  <span aria-hidden="true" className={`grid size-5 flex-none place-items-center rounded-full text-xs font-bold text-white ${c.done ? "bg-verde" : "border-2 border-linea bg-white"}`}>{c.done ? "✓" : ""}</span>
+                  <span className={c.done ? "" : "text-gris"}>{c.label}{c.done ? "" : " (falta)"}</span>
+                </li>
+              ))}
+              <li className="text-sm text-gris">Carta, horarios y cobro se suman con el alta del local.</li>
+            </ul>
+          </>
+        )}
+        <div className={`flex flex-col gap-2.5 sm:flex-row ${publicado ? "" : "punteada pt-3"}`}>
           {r.status !== "PUBLISHED" && <Estado id={r.id} status="PUBLISHED" label={r.status === "PAUSED" ? "Publicar de nuevo" : "Publicar"} className="btn" />}
           {r.status !== "DRAFT" && <Estado id={r.id} status="DRAFT" label="Volver a borrador" className="btn-claro" />}
         </div>
@@ -125,6 +149,17 @@ export default async function LocalPage({ params }: PageProps<"/admin/locales/[i
               <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 3h3l2 5-2.5 1.5a11 11 0 0 0 5 5L14 12l5 2v3a2 2 0 0 1-2 2A15 15 0 0 1 3 5a2 2 0 0 1 2-2" /></svg>
             </a>
           )}
+        </div>
+        <div className="border-t-2 border-dashed border-[#3A3850] pt-2.5 text-[15px] leading-snug">
+          <span className="text-[13px] text-[#D6D4E0]">Panel del local</span>
+          <div className="-my-1.5 flex items-center gap-1">
+            <span className="min-w-0 break-all">{linkPanel}</span>
+            <span className="flex flex-none">
+              <CopiarLink texto={linkPanel} className="text-white hover:bg-white/10" />
+              <AbrirLink href="/ingresar" className="text-white hover:bg-white/10" />
+            </span>
+          </div>
+          <span className="text-[13px] text-[#D6D4E0]">Entra con {r.owner.email} y su clave.</span>
         </div>
         <ActionForm action={resetPassword} submitLabel="Generar contraseña temporal" buttonClass="btn-claro" buttonFull className="flex flex-col gap-2 text-tinta">
           <input type="hidden" name="id" value={r.owner.id} />
