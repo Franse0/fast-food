@@ -13,9 +13,11 @@ import { ajustarTiempo, moverPedido } from "../../dia-actions";
 const VERBO: Record<string, string> = { PAID: "lo marcó pagado", PREPARING: "lo aceptó", READY: "lo marcó listo", PICKED_UP: "lo marcó retirado", REJECTED: "lo rechazó" };
 const BOTON: Record<string, string> = { PREPARING: "Aceptar y pasar a cocina", READY: "Está listo", PICKED_UP: "Lo retiraron" };
 
-export default async function PedidoPage({ params }: PageProps<"/local/pedidos/[id]">) {
+export default async function PedidoPage({ params, searchParams }: PageProps<"/local/pedidos/[id]">) {
   const { restaurant: r } = await requireLocal({ roles: ["OWNER", "MANAGER", "KITCHEN", "CASHIER"] });
   const { id } = await params;
+  // Desde la tarjeta del pedido, "Rechazar pedido…" llega con ?rechazar=1 y abre el formulario.
+  const abrirRechazo = (await searchParams).rechazar === "1";
   const o = await db.order.findFirst({ where: { id, restaurantId: r.id }, include: { items: true } });
   if (!o) notFound();
   const historial = await db.statusChange.findMany({ where: { entity: "order", entityId: o.id }, orderBy: { createdAt: "asc" } });
@@ -68,7 +70,7 @@ export default async function PedidoPage({ params }: PageProps<"/local/pedidos/[
       )}
 
       {sePuedeRechazar && (
-        <details className="rounded-2xl border-2 border-rojo bg-white px-4">
+        <details className="rounded-2xl border-2 border-rojo bg-white px-4" open={abrirRechazo}>
           <summary className="flex min-h-12 cursor-pointer items-center font-semibold text-rojo">Rechazar pedido…</summary>
           <ActionForm action={moverPedido} submitLabel="Rechazar y devolver la plata" buttonClass="btn-peligro" buttonFull className="flex flex-col gap-3 pb-4">
             <input type="hidden" name="id" value={o.id} />

@@ -9,6 +9,7 @@ import {
   guardarProducto,
   cambiarStock,
   subirPrecios,
+  moverEnCarta,
   guardarHorarios,
   guardarMesa,
   guardarSena,
@@ -61,6 +62,27 @@ test("subir precios en lote redondea a $10", async () => {
   await subirPrecios(actor, local, 10);
   assert.equal((await db.product.findUniqueOrThrow({ where: { id: p.id } })).price, 1360);
   assert.ok("error" in (await subirPrecios(actor, local, 0)));
+});
+
+test("ordenar la carta: sube y baja productos y categorías, solo del propio local", async () => {
+  const empanadas = (await crearCategoria(actor, local, "Empanadas")) as { id: string };
+  const bebidas = (await crearCategoria(actor, local, "Bebidas")) as { id: string };
+  const carne = (await guardarProducto(actor, local, { categoryId: empanadas.id, name: "Carne", price: 1000 })) as { id: string };
+  const pollo = (await guardarProducto(actor, local, { categoryId: empanadas.id, name: "Pollo", price: 1000 })) as { id: string };
+  const orden = async () => (await db.product.findMany({ where: { categoryId: empanadas.id }, orderBy: { position: "asc" } })).map((p) => p.name);
+
+  await moverEnCarta(actor, local, "producto", pollo.id, "arriba");
+  assert.deepEqual(await orden(), ["Pollo", "Carne"]);
+  // En la punta no se mueve.
+  assert.ok("ok" in (await moverEnCarta(actor, local, "producto", pollo.id, "arriba")));
+  assert.deepEqual(await orden(), ["Pollo", "Carne"]);
+
+  await moverEnCarta(actor, local, "categoria", bebidas.id, "arriba");
+  const cats = await db.category.findMany({ where: { restaurantId: local }, orderBy: { position: "asc" } });
+  assert.deepEqual(cats.map((c) => c.name), ["Bebidas", "Empanadas"]);
+
+  assert.ok("error" in (await moverEnCarta(actor, otroLocal, "producto", carne.id, "abajo")));
+  assert.ok("error" in (await moverEnCarta(actor, otroLocal, "categoria", empanadas.id, "abajo")));
 });
 
 test("horarios: 7 días con formato HH:MM-HH:MM o vacío", async () => {
