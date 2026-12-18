@@ -5,6 +5,9 @@ import { db } from "./db";
 import { hashPassword, temporaryPassword } from "./passwords";
 import { logActivity } from "./activity";
 import { precioConAumento } from "./precios";
+import { esLinkMaps } from "./mapa";
+import { mismaCategoria } from "./ofertas";
+import { leerVariantes, precioDeVenta, variantesSchema, type Variantes } from "./variantes";
 
 type Err = { error: string };
 type Ok = { ok: string };
@@ -20,7 +23,7 @@ const opcional = (max: number) =>
     .optional()
     .nullable()
     .transform((v) => (v ? v : null));
-const pesos = (msg: string) => z.number().int(msg).positive(msg).max(10_000_000, msg);
+const pesos = (msg: string) => z.number({ error: "Poné el precio." }).int(msg).positive(msg).max(10_000_000, msg);
 
 function log(actorId: string, action: string, restaurantId: string, detail?: string) {
   return logActivity({ actorId, action, entity: "local", entityId: restaurantId, detail });
@@ -41,10 +44,11 @@ export async function cambiarClaveInicial(userId: string, nueva: string) {
 const datosSchema = z.object({
   name: texto(80, "Poné el nombre del local."),
   address: opcional(160),
+  mapsUrl: opcional(500).refine((v) => v === null || esLinkMaps(v), "Pegá un link de Google Maps (Compartir → Copiar link)."),
   phone: opcional(40),
   description: opcional(500),
   cuisine: opcional(80),
-  prepMinutes: z.number().int("Los minutos van sin decimales.").min(5, "Mínimo 5 minutos.").max(180, "Máximo 180 minutos."),
+  prepMinutes: z.number({ error: "Poné el tiempo de preparación." }).int("Los minutos van sin decimales.").min(5, "Mínimo 5 minutos.").max(180, "Máximo 180 minutos."),
 });
 
 export async function guardarDatos(actorId: string, restaurantId: string, input: Record<string, unknown>) {
@@ -93,6 +97,45 @@ export async function crearCategoria(actorId: string, restaurantId: string, nomb
   return { ok: "Categoría creada.", id: cat.id };
 }
 
+// "Qué ofrece": cada cosa tocada se suma como categoría de la carta, salvo las que ya están
+// (singular o plural, mayúsculas y acentos dan lo mismo: ver lib/ofertas.ts).
+export async function sumarCategorias(actorId: string, restaurantId: string, nombres: string[]) {
+  const existentes = await db.category.findMany({ where: { restaurantId }, select: { name: true } });
+  const ya = existentes.map((c) => c.name);
+  const nuevas: string[] = [];
+  for (const n of nombres) {
+    const limpio = String(n ?? "").trim().slice(0, 60);
+    if (!limpio || ya.some((x) => mismaCategoria(x, limpio))) continue;
+    ya.push(limpio);
+    nuevas.push(limpio);
+  }
+  if (!nuevas.length) return { ok: "Ya estaba todo en la carta." } as Ok;
+  let position = existentes.length;
+  for (const name of nuevas) {
+    await db.category.create({ data: { restaurantId, name, position: position++ } });
+    await log(actorId, "carta_categoria", restaurantId, name);
+  }
+  return { ok: `Sumamos a la carta: ${nuevas.join(", ")}.` } as Ok;
+}
+
+// "Qué ofrece": sacar categorías. Solo se borran las vacías; las que tienen productos quedan y se avisa,
+// así no se pierden productos sin querer (se mueven o se borran desde la carta).
+export async function quitarCategorias(actorId: string, restaurantId: string, nombres: string[]) {
+  const cats = await db.category.findMany({ where: { restaurantId }, include: { _count: { select: { products: true } } } });
+  const elegidas = cats.filter((c) => nombres.some((n) => String(n ?? "").trim() && mismaCategoria(c.name, String(n))));
+  const conProductos = elegidas.filter((c) => c._count.products > 0);
+  const vacias = elegidas.filter((c) => c._count.products === 0);
+  if (vacias.length) {
+    await db.category.deleteMany({ where: { restaurantId, id: { in: vacias.map((c) => c.id) } } });
+    for (const c of vacias) await log(actorId, "carta_categoria_borrar", restaurantId, c.name);
+  }
+  if (conProductos.length) {
+    const lista = conProductos.map((c) => `${c.name} (${c._count.products} ${c._count.products === 1 ? "producto" : "productos"})`).join(", ");
+    return err(`${vacias.length ? `Sacamos ${vacias.map((c) => c.name).join(", ")}. ` : ""}No se puede sacar ${lista}: primero mové o borrá sus productos en la carta.`);
+  }
+  return { ok: vacias.length ? `Sacamos de la carta: ${vacias.map((c) => c.name).join(", ")}.` : "No había nada para sacar." } as Ok;
+}
+
 const productoSchema = z.object({
   id: z.string().optional(),
   categoryId: z.string().min(1, "Elegí una categoría."),
@@ -104,9 +147,18 @@ const productoSchema = z.object({
 });
 
 export async function guardarProducto(actorId: string, restaurantId: string, input: Record<string, unknown>) {
-  const p = productoSchema.safeParse(input);
+  // Con variantes, el precio del producto es el de la más barata (lo usan el carrito y los pedidos por ahora).
+  let variantes: Variantes | null = null;
+  if (input.variantes) {
+    if (typeof input.variantes !== "object") return err("No se pudieron leer las variantes. Probá de nuevo.");
+    const v = variantesSchema.safeParse(input.variantes);
+    if (!v.success) return primerError(v.error);
+    variantes = v.data;
+  }
+  const p = productoSchema.safeParse(variantes ? { ...input, price: precioDeVenta(variantes) } : input);
   if (!p.success) return primerError(p.error);
-  const { id, ...data } = p.data;
+  const { id, ...resto } = p.data;
+  const data = { ...resto, variants: variantes ? JSON.stringify(variantes) : null };
   const cat = await db.category.findFirst({ where: { id: data.categoryId, restaurantId } });
   if (!cat) return err("Esa categoría no es de tu carta.");
   if (id) {
@@ -120,6 +172,13 @@ export async function guardarProducto(actorId: string, restaurantId: string, inp
   const prod = await db.product.create({ data: { ...data, restaurantId, position } });
   await log(actorId, "carta_producto", restaurantId, prod.name);
   return { ok: "Producto creado.", id: prod.id };
+}
+
+export async function cambiarSoloLectura(actorId: string, restaurantId: string, productId: string, soloLectura: boolean) {
+  const r = await db.product.updateMany({ where: { id: productId, restaurantId }, data: { soloLectura } });
+  if (r.count === 0) return err("Ese producto no es de tu carta.");
+  await log(actorId, soloLectura ? "carta_solo_lectura" : "carta_a_la_venta", restaurantId);
+  return { ok: soloLectura ? "Queda solo para ver." : "Vuelve a estar a la venta." } as Ok;
 }
 
 export async function cambiarStock(actorId: string, restaurantId: string, productId: string, inStock: boolean) {
@@ -137,12 +196,22 @@ export async function borrarProducto(actorId: string, restaurantId: string, prod
 }
 
 // Aumento en lote: redondea cada precio a $10.
+function conAumento(v: Variantes | null, pct: number) {
+  return v ? JSON.stringify({ ...v, items: v.items.map((i) => ({ ...i, precio: precioConAumento(i.precio, pct) })) }) : null;
+}
+
 export async function subirPrecios(actorId: string, restaurantId: string, pct: number) {
   if (!Number.isFinite(pct) || pct <= 0 || pct > 200) return err("El aumento va de 0,1 a 200 %.");
   const productos = await db.product.findMany({ where: { restaurantId } });
   await db.$transaction(
     productos.map((p) =>
-      db.product.update({ where: { id: p.id }, data: { price: precioConAumento(p.price, pct) } }),
+      db.product.update({
+        where: { id: p.id },
+        data: {
+          price: precioConAumento(p.price, pct),
+          variants: conAumento(leerVariantes(p.variants), pct),
+        },
+      }),
     ),
   );
   await log(actorId, "carta_subir_precios", restaurantId, `${pct} %`);
@@ -178,7 +247,7 @@ export async function moverEnCarta(actorId: string, restaurantId: string, tipo: 
 
 const mesaSchema = z.object({
   name: texto(40, "Poné un nombre o número de mesa."),
-  seats: z.number().int("Personas sin decimales.").min(1, "La mesa es de 1 a 30 personas.").max(30, "La mesa es de 1 a 30 personas."),
+  seats: z.number({ error: "Poné para cuántas personas es la mesa." }).int("Personas sin decimales.").min(1, "La mesa es de 1 a 30 personas.").max(30, "La mesa es de 1 a 30 personas."),
   sector: opcional(40),
 });
 

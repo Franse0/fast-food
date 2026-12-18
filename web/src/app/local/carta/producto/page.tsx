@@ -3,15 +3,19 @@ import { db } from "@/lib/db";
 import { requireLocal } from "@/lib/session";
 import { ActionForm } from "@/components/action-form";
 import { Volver } from "@/components/volver";
+import { criteriosDelLocal, leerVariantes } from "@/lib/variantes";
+import { CampoAclaraciones } from "@/components/campo-aclaraciones";
+import { CampoPrecio } from "@/components/campo-precio";
 import { GuardiaCambios } from "@/components/guardia-cambios";
 import { borrarProducto, guardarProducto } from "../../actions";
 
 export default async function ProductoPage({ searchParams }: PageProps<"/local/carta/producto">) {
   const { restaurant: r } = await requireLocal();
   const { id, cat } = await searchParams;
-  const [cats, p] = await Promise.all([
+  const [cats, p, conVariantes] = await Promise.all([
     db.category.findMany({ where: { restaurantId: r.id }, orderBy: { position: "asc" } }),
     typeof id === "string" ? db.product.findFirst({ where: { id, restaurantId: r.id } }) : null,
+    db.product.findMany({ where: { restaurantId: r.id, variants: { not: null } }, select: { variants: true } }),
   ]);
   if (typeof id === "string" && !p) notFound();
   return (
@@ -29,14 +33,8 @@ export default async function ProductoPage({ searchParams }: PageProps<"/local/c
         </label>
         <label className="etiqueta">Nombre<input className="campo font-normal" name="name" defaultValue={p?.name} required maxLength={80} /></label>
         <label className="etiqueta">Descripción<textarea className="campo font-normal" name="description" rows={2} defaultValue={p?.description ?? ""} maxLength={300} /></label>
-        <label className="etiqueta">
-          Precio ($)
-          <input className="campo font-display text-2xl font-extrabold" name="price" inputMode="numeric" defaultValue={p?.price} required />
-        </label>
-        <label className="etiqueta">
-          Etiquetas
-          <input className="campo font-normal" name="tags" defaultValue={p?.tags ?? ""} maxLength={120} placeholder="veggie, sin TACC, picante" />
-        </label>
+        <CampoPrecio inicial={p?.price} variantesIniciales={leerVariantes(p?.variants)} criteriosLocal={criteriosDelLocal(conVariantes.map((x) => x.variants))} className="campo font-display text-2xl font-extrabold" />
+        <CampoAclaraciones inicial={p?.tags} />
         <label className="flex min-h-11 items-center gap-3 text-sm font-semibold">
           <input type="checkbox" name="hidden" defaultChecked={p?.hidden} className="size-5 accent-tinta" />
           Ocultar de la carta

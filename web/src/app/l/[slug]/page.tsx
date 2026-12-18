@@ -3,6 +3,8 @@ import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
 import { estaAbierto } from "@/lib/pedido-service";
 import { DIAS, leerHorarios } from "@/lib/local-service";
+import { linkComoLlegar } from "@/lib/mapa";
+import { leerVariantes } from "@/lib/variantes";
 import { CartaCliente } from "./carta-cliente";
 
 function abiertoAhora(h: string | null) {
@@ -22,6 +24,7 @@ export default async function LocalCliente({ params }: PageProps<"/l/[slug]">) {
   const abierto = abiertoAhora(r.openingHours);
   const puedePedir = abierto && r.ordersOpen;
   const horas = leerHorarios(r.openingHours);
+  const mapa = linkComoLlegar(r.address, r.mapsUrl);
   const cats = r.categories.filter((c) => c.products.length);
 
   return (
@@ -37,6 +40,7 @@ export default async function LocalCliente({ params }: PageProps<"/l/[slug]">) {
           <p className="flex flex-wrap gap-1.5 text-[13px] font-semibold">
             <span className={`rounded-full px-2.5 py-1 ${puedePedir ? "bg-tinta text-white" : "bg-white/60"}`}>{!abierto ? "Cerrado ahora" : r.ordersOpen ? "Abierto" : "Pedidos en pausa"}</span>
             <span className="rounded-full bg-white/60 px-2.5 py-1">Listo en {r.prepMinutes} min</span>
+            {mapa && <a href={mapa} target="_blank" rel="noopener" className="rounded-full bg-white/60 px-2.5 py-1 text-tinta no-underline">Cómo llegar ↗</a>}
           </p>
           {(r._count.tables > 0 || r.clubEnabled) && (
             <div className="flex gap-2">
@@ -46,20 +50,13 @@ export default async function LocalCliente({ params }: PageProps<"/l/[slug]">) {
           )}
         </div>
       </header>
-      {cats.length > 1 && (
-        <nav aria-label="Categorías" className="sticky top-0 z-10 -mb-2 bg-fondo/95 px-4 py-2 backdrop-blur">
-          <div className="mx-auto flex max-w-xl gap-1.5 overflow-x-auto [scrollbar-width:none]">
-            {cats.map((c) => <a key={c.id} href={`#c-${c.id}`} className="chip no-underline">{c.name}</a>)}
-          </div>
-        </nav>
-      )}
       <CartaCliente
         slug={r.slug}
         puedePedir={puedePedir}
         motivo={!abierto ? "El local está cerrado ahora. Podés mirar la carta." : "El local pausó los pedidos por un rato."}
-        cats={cats.map((c) => ({ id: c.id, name: c.name, products: c.products.map((p) => ({ id: p.id, name: p.name, description: p.description, price: p.price, inStock: p.inStock, tags: p.tags })) }))}
+        cats={cats.map((c) => ({ id: c.id, name: c.name, products: c.products.map((p) => ({ id: p.id, name: p.name, description: p.description, price: p.price, inStock: p.inStock, tags: p.tags, soloLectura: p.soloLectura, variantes: leerVariantes(p.variants) })) }))}
       />
-      <section className="mx-auto w-full max-w-xl px-4 pb-32">
+      <section className="mx-auto w-full max-w-[38rem] px-4 pb-32">
         <details className="tarjeta py-1">
           <summary className="subtitulo flex min-h-12 cursor-pointer items-center">Horarios</summary>
           <ul className="pb-3 text-sm">

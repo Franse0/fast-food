@@ -29,23 +29,23 @@ export function PedidoForm({ slug, local, minutos, direccion }: { slug: string; 
           }}
         >
           <input type="hidden" name="slug" value={slug} />
-          <input type="hidden" name="items" value={JSON.stringify(c.items.map((i) => ({ productId: i.productId, qty: i.qty, notes: i.notes })))} />
+          <input type="hidden" name="items" value={JSON.stringify(c.items.map((i) => ({ productId: i.productId, variante: i.variante, qty: i.qty, notes: i.notes })))} />
           <section className="ticket flex flex-col px-4 pt-1 pb-8">
             {c.items.map((i) => (
-              <div key={i.productId} className="flex flex-col gap-2 border-b-2 border-dashed border-[#E4E6EA] py-3">
+              <div key={c.clave(i)} className="flex flex-col gap-2 border-b-2 border-dashed border-[#E4E6EA] py-3">
                 <div className="flex items-center gap-3">
                   <span className="flex min-w-0 flex-1 flex-col">
                     <strong className="font-semibold">{i.name}</strong>
                     <span className="text-sm text-gris">{pesos(i.price)} c/u</span>
                   </span>
                   <span className="flex items-center gap-1 rounded-full bg-fondo p-0.5">
-                    <button type="button" onClick={() => c.cambiar(i.productId, -1)} aria-label={`Quitar un ${i.name}`} className="grid size-10 cursor-pointer place-items-center rounded-full text-xl">−</button>
+                    <button type="button" onClick={() => c.cambiar(c.clave(i), -1)} aria-label={`Quitar un ${i.name}`} className="grid size-10 cursor-pointer place-items-center rounded-full text-xl">−</button>
                     <span className="min-w-5 text-center font-display font-extrabold">{i.qty}</span>
-                    <button type="button" onClick={() => c.cambiar(i.productId, 1)} aria-label={`Agregar otro ${i.name}`} className="grid size-10 cursor-pointer place-items-center rounded-full text-xl">+</button>
+                    <button type="button" onClick={() => c.cambiar(c.clave(i), 1)} aria-label={`Agregar otro ${i.name}`} className="grid size-10 cursor-pointer place-items-center rounded-full text-xl">+</button>
                   </span>
                 </div>
-                <label className="sr-only" htmlFor={`n-${i.productId}`}>Aclaración para {i.name}</label>
-                <input id={`n-${i.productId}`} className="campo min-h-10 py-1.5 text-sm" maxLength={120} placeholder="Aclaración (sin cebolla, bien cocido…)" value={i.notes ?? ""} onChange={(e) => c.nota(i.productId, e.target.value)} />
+                <label className="sr-only" htmlFor={`n-${c.clave(i)}`}>Aclaración para {i.name}</label>
+                <input id={`n-${c.clave(i)}`} className="campo min-h-10 py-1.5 text-sm" maxLength={120} placeholder="Aclaración (sin cebolla, bien cocido…)" value={i.notes ?? ""} onChange={(e) => c.nota(c.clave(i), e.target.value)} />
               </div>
             ))}
             <p className="flex justify-between pt-3 font-display text-xl font-extrabold"><span>Total</span><span>{pesos(c.total)}</span></p>
