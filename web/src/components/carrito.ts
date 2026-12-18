@@ -3,7 +3,10 @@
 import { useSyncExternalStore } from "react";
 
 // Carrito de un solo local, guardado en el navegador.
-export type Item = { productId: string; name: string; price: number; qty: number; notes?: string };
+// Cada variante de un producto es una línea aparte: la clave es el producto más la opción elegida.
+export type Item = { productId: string; variante?: string[]; name: string; price: number; qty: number; notes?: string };
+export const claveDe = (productId: string, variante?: string[]) => (variante?.length ? `${productId}|${variante.join("|")}` : productId);
+const clave = (i: Item) => claveDe(i.productId, i.variante);
 type Carrito = { slug: string; items: Item[] };
 
 const KEY = "carrito";
@@ -41,20 +44,21 @@ export function useCarrito(slug: string) {
   const c = useSyncExternalStore(suscribir, leer, () => VACIO);
   const items = c.slug === slug ? c.items : [];
   const otroLocal = c.slug !== "" && c.slug !== slug && c.items.length > 0;
-  const cambiar = (productId: string, delta: number, base?: Omit<Item, "qty">) => {
+  // k: clave de la línea (claveDe(productId, variante)).
+  const cambiar = (k: string, delta: number, base?: Omit<Item, "qty">) => {
     const actual = c.slug === slug ? c.items : [];
-    const existe = actual.find((i) => i.productId === productId);
+    const existe = actual.find((i) => clave(i) === k);
     let nuevos: Item[];
-    if (existe) nuevos = actual.map((i) => (i.productId === productId ? { ...i, qty: i.qty + delta } : i)).filter((i) => i.qty > 0);
+    if (existe) nuevos = actual.map((i) => (clave(i) === k ? { ...i, qty: i.qty + delta } : i)).filter((i) => i.qty > 0);
     else if (base && delta > 0) nuevos = [...actual, { ...base, qty: delta }];
     else nuevos = actual;
     guardar({ slug, items: nuevos });
   };
-  const nota = (productId: string, notes: string) => guardar({ slug, items: items.map((i) => (i.productId === productId ? { ...i, notes } : i)) });
+  const nota = (k: string, notes: string) => guardar({ slug, items: items.map((i) => (clave(i) === k ? { ...i, notes } : i)) });
   const vaciar = () => guardar(VACIO);
   const total = items.reduce((a, i) => a + i.price * i.qty, 0);
   const cantidad = items.reduce((a, i) => a + i.qty, 0);
-  return { items, total, cantidad, otroLocal, cambiar, nota, vaciar };
+  return { items, total, cantidad, otroLocal, cambiar, nota, vaciar, clave };
 }
 
 // Pedidos hechos desde este navegador, para volver al seguimiento sin cuenta.

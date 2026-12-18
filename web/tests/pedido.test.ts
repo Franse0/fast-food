@@ -71,3 +71,31 @@ test("pago: si falla se puede reintentar, y acreditar dos veces no duplica", asy
   assert.equal(pagos.length, 1);
   assert.equal(pagos[0].amount, 2800);
 });
+
+test("un producto en solo lectura se ve en la carta pero no se puede pedir", async () => {
+  await db.product.update({ where: { id: carne }, data: { soloLectura: true } });
+  const r = await crearPedido({ slug, items: [{ productId: carne, qty: 1 }], ...datos }, JUEVES_21);
+  assert.ok("error" in r && r.error.includes("Carne"));
+});
+
+test("variantes: el pedido toma el precio de la variante elegida y la nombra", async () => {
+  const cat = await db.category.findFirstOrThrow({ where: { restaurantId: L.restaurantId } });
+  const variants = JSON.stringify({ ejes: ["Tamaño"], items: [{ valores: ["Mediana"], precio: 18000 }, { valores: ["Grande"], precio: 23000 }, { valores: ["Chica"], precio: 9000, soloLectura: true }] });
+  const pizza = (await db.product.create({ data: { restaurantId: L.restaurantId, categoryId: cat.id, name: "Muzza", price: 18000, variants } })).id;
+
+  const ok = await crearPedido({ slug, items: [{ productId: pizza, variante: ["Grande"], qty: 2 }, { productId: pizza, variante: ["Mediana"], qty: 1 }], ...datos }, JUEVES_21);
+  assert.ok("order" in ok);
+  const items = await db.orderItem.findMany({ where: { orderId: ok.order.id }, orderBy: { price: "desc" } });
+  assert.deepEqual(items.map((i) => [i.name, i.price, i.qty]), [["Muzza · Grande", 23000, 2], ["Muzza · Mediana", 18000, 1]]);
+  assert.equal(ok.order.total, 23000 * 2 + 18000);
+
+  const sinElegir = await crearPedido({ slug, items: [{ productId: pizza, qty: 1 }], ...datos }, JUEVES_21);
+  assert.ok("error" in sinElegir && sinElegir.error.includes("Muzza"));
+  const soloVer = await crearPedido({ slug, items: [{ productId: pizza, variante: ["Chica"], qty: 1 }], ...datos }, JUEVES_21);
+  assert.ok("error" in soloVer);
+  const noExiste = await crearPedido({ slug, items: [{ productId: pizza, variante: ["Gigante"], qty: 1 }], ...datos }, JUEVES_21);
+  assert.ok("error" in noExiste);
+  // A un producto sin variantes no se le puede mandar una.
+  const deMas = await crearPedido({ slug, items: [{ productId: carne, variante: ["Grande"], qty: 1 }], ...datos }, JUEVES_21);
+  assert.ok("error" in deMas);
+});

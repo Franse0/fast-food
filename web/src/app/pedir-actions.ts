@@ -20,7 +20,12 @@ export async function pedir(_: PedirState, f: FormData): Promise<PedirState> {
     name: String(f.get("name") ?? ""),
     phone: String(f.get("phone") ?? ""),
     notes: String(f.get("notes") ?? ""),
-    items: Array.isArray(items) ? items.map((i) => ({ productId: String(i?.productId ?? ""), qty: Number(i?.qty), notes: i?.notes ? String(i.notes) : undefined })) : [],
+    items: Array.isArray(items) ? items.map((i) => ({
+          productId: String(i?.productId ?? ""),
+          variante: Array.isArray(i?.variante) ? i.variante.map(String) : undefined,
+          qty: Number(i?.qty),
+          notes: i?.notes ? String(i.notes) : undefined,
+        })) : [],
   });
   if ("error" in r) return r;
   const url = await urlDePago(r.order.publicToken);

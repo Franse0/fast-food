@@ -49,6 +49,8 @@ model Restaurant {
   status         String   @default("DRAFT") // DRAFT | PUBLISHED | PAUSED
   pauseReason    String?
   address        String?
+  // Link de Google Maps que pegó el dueño; si falta, se arma con la dirección (lib/mapa.ts).
+  mapsUrl        String?
   phone          String?
   description    String?
   // Comisión propia del local en %. Si es null, se usa la comisión general de la plataforma.
@@ -128,7 +130,11 @@ model Product {
   price        Int // en pesos
   inStock      Boolean    @default(true)
   hidden       Boolean    @default(false)
+  // Se ve en la carta con su precio pero no se puede pedir (para mostrar una oferta, por ejemplo).
+  soloLectura  Boolean    @default(false)
   tags         String? // separadas por coma: veggie, sin TACC, picante
+  // Variantes por tamaño y/o unidades con su precio, en JSON (lib/variantes.ts). Null = precio único.
+  variants     String?
   position     Int        @default(0)
   createdAt    DateTime   @default(now())
   restaurant   Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)

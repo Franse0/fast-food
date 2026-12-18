@@ -2,6 +2,7 @@
 import { randomBytes } from "node:crypto";
 import { z } from "zod";
 import { db } from "./db";
+import { leerVariantes } from "./variantes";
 import { leerHorarios } from "./local-service";
 import { registrarCambio } from "./dia-service";
 
@@ -38,7 +39,15 @@ const pedidoSchema = z.object({
   phone: z.string().trim().regex(/^[\d\s+()-]{6,25}$/, "Poné un teléfono válido."),
   notes: z.string().trim().max(300).optional(),
   items: z
-    .array(z.object({ productId: z.string().min(1), qty: z.number().int().min(1).max(50, "Máximo 50 de cada uno."), notes: z.string().trim().max(120).optional() }))
+    .array(
+      z.object({
+        productId: z.string().min(1),
+        // Opción elegida en cada criterio de variante (["Grande"], ["Grande", "x6"]); vacío si el producto no tiene.
+        variante: z.array(z.string().max(20)).max(2).optional(),
+        qty: z.number().int().min(1).max(50, "Máximo 50 de cada uno."),
+        notes: z.string().trim().max(120).optional(),
+      }),
+    )
     .min(1, "El pedido está vacío.")
     .max(40, "Demasiados productos distintos."),
 });
@@ -55,14 +64,28 @@ export async function crearPedido(input: z.input<typeof pedidoSchema>, ahora = n
   const ids = [...new Set(d.items.map((i) => i.productId))];
   const productos = await db.product.findMany({ where: { id: { in: ids }, restaurantId: r.id, hidden: false } });
   if (productos.length !== ids.length) return err("Algún producto ya no está en la carta. Revisá tu pedido.");
+  const soloVer = productos.find((x) => x.soloLectura);
+  if (soloVer) return err(`${soloVer.name} se muestra en la carta pero no se puede pedir. Sacalo del pedido.`);
   const sinStock = productos.find((x) => !x.inStock);
   if (sinStock) return err(`No hay más ${sinStock.name}. Sacalo del pedido.`);
 
-  // El precio sale de la carta, nunca de lo que manda el navegador.
-  const items = d.items.map((i) => {
+  // El precio sale de la carta, nunca de lo que manda el navegador. Con variantes, el de la elegida.
+  const items: { productId: string; name: string; price: number; qty: number; notes: string | null }[] = [];
+  for (const i of d.items) {
     const prod = productos.find((x) => x.id === i.productId)!;
-    return { productId: prod.id, name: prod.name, price: prod.price, qty: i.qty, notes: i.notes || null };
-  });
+    const vs = leerVariantes(prod.variants);
+    const elegida = i.variante?.length ? i.variante : null;
+    if (!vs) {
+      if (elegida) return err(`${prod.name} ya no tiene esa opción. Revisá tu pedido.`);
+      items.push({ productId: prod.id, name: prod.name, price: prod.price, qty: i.qty, notes: i.notes || null });
+      continue;
+    }
+    if (!elegida) return err(`Elegí la opción de ${prod.name}.`);
+    const v = vs.items.find((x) => x.valores.length === elegida.length && x.valores.every((val, k) => val === elegida[k]));
+    if (!v) return err(`${prod.name} ya no tiene la opción ${elegida.join(" ")}. Revisá tu pedido.`);
+    if (v.soloLectura) return err(`${prod.name} ${elegida.join(" ")} se muestra en la carta pero no se puede pedir. Sacalo del pedido.`);
+    items.push({ productId: prod.id, name: `${prod.name} · ${elegida.join(" ")}`, price: v.precio, qty: i.qty, notes: i.notes || null });
+  }
   const total = items.reduce((a, i) => a + i.price * i.qty, 0);
 
   for (let intento = 0; intento < 3; intento++) {
