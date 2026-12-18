@@ -3,7 +3,7 @@ import { test, beforeEach } from "node:test";
 import assert from "node:assert/strict";
 import { db } from "../src/lib/db";
 import { limpiar, armarLocal } from "./helpers";
-import { moverPedido, moverReserva, cargarReservaManual, cajaDelDia } from "../src/lib/dia-service";
+import { moverPedido, moverReserva, cargarReservaManual, cajaAbierta, cerrarCaja, cajaCerrada } from "../src/lib/dia-service";
 
 let L: Awaited<ReturnType<typeof armarLocal>>;
 let otro: Awaited<ReturnType<typeof armarLocal>>;
@@ -84,15 +84,57 @@ test("reserva cargada a mano queda confirmada y sin seña", async () => {
   assert.equal(res.deposit, 0);
 });
 
-test("caja del día: cobrado menos devuelto, y la comisión sobre lo neto", async () => {
+test("caja abierta: cobrado menos devuelto, y la comisión sobre lo neto", async () => {
   await db.restaurant.update({ where: { id: L.restaurantId }, data: { commissionPct: 5 } });
   await pedidoPagado(L.restaurantId, 10000, 1);
   const r = await pedidoPagado(L.restaurantId, 4000, 2);
   await moverPedido(L.ownerId, L.restaurantId, r.id, "REJECTED", { reason: "x" });
   await pedidoPagado(otro.restaurantId, 99999, 1);
-  const caja = await cajaDelDia(L.restaurantId, new Date());
+  const caja = await cajaAbierta(L.restaurantId);
   assert.equal(caja.cobrado, 14000);
   assert.equal(caja.devuelto, 4000);
   assert.equal(caja.neto, 10000);
   assert.equal(caja.comision, 500);
+});
+
+test("cerrar caja: guarda el cierre y la caja vuelve a empezar, aunque cambie el día", async () => {
+  assert.ok("error" in (await cerrarCaja(L.ownerId, L.restaurantId)));
+  const a = await pedidoPagado(L.restaurantId, 10000, 1);
+  await pedidoPagado(L.restaurantId, 5000, 2);
+  const c = await cerrarCaja(L.ownerId, L.restaurantId);
+  assert.ok("ok" in c);
+  const cierre = await db.cashClose.findFirstOrThrow({ where: { restaurantId: L.restaurantId } });
+  assert.equal(cierre.neto, 15000);
+  assert.equal(cierre.movimientos, 2);
+  assert.equal((await cajaAbierta(L.restaurantId)).cobrado, 0);
+  // Una devolución después del cierre descuenta en la caja abierta, no en la cerrada.
+  await moverPedido(L.ownerId, L.restaurantId, a.id, "REJECTED", { reason: "x" });
+  const abierta = await cajaAbierta(L.restaurantId);
+  assert.equal(abierta.devuelto, 10000);
+  assert.equal(abierta.neto, -10000);
+  assert.equal((await db.cashClose.findUniqueOrThrow({ where: { id: cierre.id } })).neto, 15000);
+  // El detalle del cierre muestra sus movimientos.
+  const detalle = await cajaCerrada(L.restaurantId, cierre.id);
+  assert.ok(detalle && detalle.movimientos.length === 2);
+  assert.equal(await cajaCerrada(otro.restaurantId, cierre.id), null);
+});
+
+test("reservas sujetas a disponibilidad: no se confirma ni se carga en una mesa ocupada, chica o sin lugar", async () => {
+  const mesa = await db.diningTable.create({ data: { restaurantId: L.restaurantId, name: "Mesa 1", seats: 4 } });
+  const chica = await db.diningTable.create({ data: { restaurantId: L.restaurantId, name: "Mesa 2", seats: 2 } });
+  const a = await reserva(L.restaurantId);
+  const b = await db.reservation.create({
+    data: { restaurantId: L.restaurantId, publicToken: "r-b", customerName: "Ana", customerPhone: "298", people: 4, date: new Date(a.date.getTime() + 3_600_000), status: "PENDING" },
+  });
+  assert.ok("ok" in (await moverReserva(L.ownerId, L.restaurantId, a.id, "CONFIRMED", { tableId: mesa.id })));
+  // Una hora después la mesa 1 sigue ocupada (cada reserva dura 2 h); la 2 es chica para 4.
+  assert.ok("error" in (await moverReserva(L.ownerId, L.restaurantId, b.id, "CONFIRMED", { tableId: mesa.id })));
+  assert.ok("error" in (await moverReserva(L.ownerId, L.restaurantId, b.id, "CONFIRMED", { tableId: chica.id })));
+  // A mano: en la mesa ocupada no; sin elegir mesa, sólo si hay alguna libre que le sirva.
+  const datos = { customerName: "Pepe", customerPhone: "298 442-1187", people: 4, date: new Date(a.date.getTime() + 30 * 60_000).toISOString() };
+  assert.ok("error" in (await cargarReservaManual(L.ownerId, L.restaurantId, { ...datos, tableId: mesa.id })));
+  assert.ok("error" in (await cargarReservaManual(L.ownerId, L.restaurantId, datos)));
+  assert.ok("ok" in (await cargarReservaManual(L.ownerId, L.restaurantId, { ...datos, people: 2 })));
+  // Tres horas después ya está libre.
+  assert.ok("ok" in (await cargarReservaManual(L.ownerId, L.restaurantId, { ...datos, date: new Date(a.date.getTime() + 3 * 3_600_000).toISOString(), tableId: mesa.id })));
 });

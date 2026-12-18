@@ -75,6 +75,7 @@ export async function reservar(_: ReservarState, f: FormData): Promise<ReservarS
     phone: String(f.get("phone") ?? ""),
     people: Number(f.get("people")),
     notes: String(f.get("notes") ?? ""),
+    sector: String(f.get("sector") ?? "") || undefined,
     date: /^\d{4}-\d{2}-\d{2}$/.test(dia) && /^\d{2}:\d{2}$/.test(hora) ? `${dia}T${hora}:00-03:00` : "",
   });
   if ("error" in r) {

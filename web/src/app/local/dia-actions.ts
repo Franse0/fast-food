@@ -48,3 +48,8 @@ export async function cargarReserva(_: FormResult, f: FormData): Promise<FormRes
     }),
   );
 }
+
+export async function cerrarCaja(_: FormResult, f: FormData): Promise<FormResult> {
+  void f;
+  return con(SALON, (a, r) => D.cerrarCaja(a, r));
+}

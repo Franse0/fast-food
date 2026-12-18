@@ -1,20 +1,22 @@
 "use client";
 
-import Link from "next/link";
 import { useState } from "react";
 import { claveDe, useCarrito } from "@/components/carrito";
 import type { Variantes } from "@/lib/variantes";
+import { PedidoForm } from "./pedido/pedido-form";
 
 type P = { id: string; name: string; description: string | null; price: number; inStock: boolean; tags: string | null; soloLectura: boolean; variantes: Variantes | null };
 const pesos = (n: number) => `$ ${n.toLocaleString("es-AR")}`;
 
-export function CartaCliente({ slug, cats, puedePedir, motivo }: { slug: string; cats: { id: string; name: string; products: P[] }[]; puedePedir: boolean; motivo: string }) {
+export function CartaCliente({ slug, cats, puedePedir, motivo, local }: { slug: string; cats: { id: string; name: string; products: P[] }[]; puedePedir: boolean; motivo: string; local: { name: string; minutos: number; direccion: string | null } }) {
   const c = useCarrito(slug);
   const qty = (k: string) => c.items.find((i) => c.clave(i) === k)?.qty ?? 0;
   // Producto con variantes abierto (uno a la vez) y cuántas lleva de ese producto en total.
   const [abierto, setAbierto] = useState<string | null>(null);
   // Filtro por categorías: se pueden marcar varias; sin ninguna marcada se ven todas.
   const [filtro, setFiltro] = useState<string[]>([]);
+  // "Ver pedido" abre el pedido como desplegable desde abajo, sin cambiar de página.
+  const [verPedido, setVerPedido] = useState(false);
   const alternarCat = (id: string) => setFiltro((f) => (f.includes(id) ? f.filter((x) => x !== id) : [...f, id]));
   const visibles = filtro.length ? cats.filter((x) => filtro.includes(x.id)) : cats;
   const llevaDe = (productId: string) => c.items.filter((i) => i.productId === productId).reduce((a, i) => a + i.qty, 0);
@@ -107,11 +109,27 @@ export function CartaCliente({ slug, cats, puedePedir, motivo }: { slug: string;
         ))}
         {cats.length === 0 && <p className="tarjeta text-sm text-gris">La carta todavía está vacía.</p>}
       </main>
-      {c.cantidad > 0 && puedePedir && (
+      {c.cantidad > 0 && puedePedir && !verPedido && (
         <div className="fixed inset-x-0 bottom-0 z-20 bg-white px-4 pt-3 pb-[max(18px,env(safe-area-inset-bottom))] shadow-[0_-4px_20px_rgba(30,27,46,.12)]">
-          <Link href={`/l/${slug}/pedido`} className="btn mx-auto min-h-13 w-full max-w-xl justify-between text-base">
+          <button type="button" onClick={() => setVerPedido(true)} aria-expanded={false} className="btn mx-auto flex min-h-13 w-full max-w-[36rem] cursor-pointer justify-between text-base">
             <span>Ver pedido · {c.cantidad}</span><span className="font-display text-lg">{pesos(c.total)}</span>
-          </Link>
+          </button>
+        </div>
+      )}
+      {verPedido && c.cantidad > 0 && (
+        <div className="fixed inset-0 z-30 flex flex-col justify-end">
+          <button type="button" aria-label="Cerrar el pedido" onClick={() => setVerPedido(false)} className="absolute inset-0 cursor-default bg-tinta/40" />
+          <section role="dialog" aria-modal="true" aria-labelledby="titulo-pedido"
+            className="relative mx-auto flex max-h-[88vh] w-full max-w-[38rem] flex-col overflow-y-auto rounded-t-3xl bg-fondo px-4 pt-4 shadow-[0_-8px_30px_rgba(30,27,46,.25)]">
+            <div className="flex items-center justify-between gap-3 pb-3">
+              <h2 id="titulo-pedido" className="font-display text-2xl font-extrabold tracking-[-0.02em]">Tu pedido</h2>
+              <button type="button" onClick={() => setVerPedido(false)} className="flex min-h-11 cursor-pointer items-center gap-1 text-sm font-semibold text-gris">
+                Seguir eligiendo
+                <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="m4 6 4 4 4-4" /></svg>
+              </button>
+            </div>
+            <PedidoForm enLinea slug={slug} local={local.name} minutos={local.minutos} direccion={local.direccion} />
+          </section>
         </div>
       )}
     </>
