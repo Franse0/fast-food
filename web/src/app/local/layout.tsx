@@ -32,7 +32,7 @@ export default async function LocalLayout({ children }: LayoutProps<"/local">) {
         rolLabel={ROL[rol] ?? rol}
         salir={<form action={logout} className="inline"><button className="cursor-pointer underline">Salir</button></form>}
       />
-      <main className="mx-auto flex w-full max-w-xl min-w-0 flex-1 flex-col gap-5 px-4 pt-5 pb-28 lg:mx-0 lg:max-w-6xl lg:px-10 lg:pt-8 lg:pb-10">{children}</main>
+      <main className="mx-auto flex w-full max-w-xl min-w-0 flex-1 flex-col gap-5 px-4 pt-5 pb-28 lg:mx-0 lg:max-w-[88rem] lg:px-10 lg:pt-8 lg:pb-10">{children}</main>
       <LocalNav tabs={tabs} />
     </div>
   );

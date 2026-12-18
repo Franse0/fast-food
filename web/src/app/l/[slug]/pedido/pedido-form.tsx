@@ -7,16 +7,21 @@ import { pedir } from "@/app/pedir-actions";
 
 const pesos = (n: number) => `$ ${n.toLocaleString("es-AR")}`;
 
-export function PedidoForm({ slug, local, minutos, direccion }: { slug: string; local: string; minutos: number; direccion: string | null }) {
+// enLinea: se abre como desplegable sobre la carta, sin cambiar de página.
+export function PedidoForm({ slug, local, minutos, direccion, enLinea = false }: { slug: string; local: string; minutos: number; direccion: string | null; enLinea?: boolean }) {
   const c = useCarrito(slug);
   const [state, action, pending] = useActionState(pedir, undefined);
   return (
-    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-5 px-4 pt-3 pb-36">
-      <Link href={`/l/${slug}`} className="-ml-1 inline-flex min-h-11 w-fit items-center gap-1 font-semibold no-underline">
-        <svg width="20" height="20" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M10 3 5 8l5 5" /></svg>
-        {local}
-      </Link>
-      <h1 className="titulo">Tu pedido</h1>
+    <main className={enLinea ? "flex flex-col gap-5" : "mx-auto flex w-full max-w-xl flex-1 flex-col gap-5 px-4 pt-3 pb-36"}>
+      {!enLinea && (
+        <>
+          <Link href={`/l/${slug}`} className="-ml-1 inline-flex min-h-11 w-fit items-center gap-1 font-semibold no-underline">
+            <svg width="20" height="20" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M10 3 5 8l5 5" /></svg>
+            {local}
+          </Link>
+          <h1 className="titulo">Tu pedido</h1>
+        </>
+      )}
       {c.items.length === 0 ? (
         <p className="tarjeta text-sm text-gris">Está vacío. <Link href={`/l/${slug}`} className="font-semibold">Volvé a la carta</Link>.</p>
       ) : (
@@ -59,8 +64,8 @@ export function PedidoForm({ slug, local, minutos, direccion }: { slug: string; 
             <label className="etiqueta">Nota para el local<input className="campo font-normal" name="notes" maxLength={300} /></label>
           </section>
           {state?.error && <p role="alert" className="rounded-[10px] bg-rojo-claro px-3 py-2.5 text-sm text-[#8E1526]">{state.error}</p>}
-          <div className="fixed inset-x-0 bottom-0 z-20 bg-white px-4 pt-3 pb-[max(18px,env(safe-area-inset-bottom))] shadow-[0_-4px_20px_rgba(30,27,46,.12)]">
-            <button className="btn mx-auto min-h-13 w-full max-w-xl justify-between text-base" disabled={pending}>
+          <div className={enLinea ? "sticky bottom-0 -mx-4 bg-fondo px-4 pt-2 pb-[max(14px,env(safe-area-inset-bottom))]" : "fixed inset-x-0 bottom-0 z-20 bg-white px-4 pt-3 pb-[max(18px,env(safe-area-inset-bottom))] shadow-[0_-4px_20px_rgba(30,27,46,.12)]"}>
+            <button className="btn mx-auto flex min-h-13 w-full max-w-xl justify-between text-base" disabled={pending}>
               <span>{pending ? "Un momento…" : "Pagar con Mercado Pago"}</span><span className="font-display text-lg">{pesos(c.total)}</span>
             </button>
           </div>

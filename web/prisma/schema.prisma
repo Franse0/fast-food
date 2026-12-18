@@ -64,6 +64,8 @@ model Restaurant {
   // Seña de las reservas: NONE | PER_PERSON | FIXED, monto en pesos.
   depositMode    String   @default("NONE")
   depositAmount  Int?
+  // Cuánto ocupa una mesa cada reserva, en minutos.
+  reservationMinutes Int @default(120)
   clubEnabled    Boolean  @default(false)
   clubPrice      Int?
   // Cobro: MP | TRANSFER. La conexión de Mercado Pago llega con el bloque 8.
@@ -92,6 +94,7 @@ model Restaurant {
   orders       Order[]
   reservations Reservation[]
   payments     Payment[]
+  cashCloses   CashClose[]
   memberships  Membership[]
   settlements  CommissionSettlement[]
 
@@ -243,6 +246,8 @@ model Reservation {
   notes         String?
   status        String       @default("PENDING")
   tableId       String?
+  // Sector que eligió el cliente (Adentro, Patio…). Vacío: le da igual.
+  sector        String?
   deposit       Int          @default(0)
   rejectReason  String?
   createdAt     DateTime     @default(now())
@@ -265,6 +270,27 @@ model StatusChange {
   createdAt DateTime @default(now())
 
   @@index([entity, entityId])
+}
+
+// Cierre de caja: el local cierra a mano cuando termina el turno (puede pasar la medianoche).
+// Guarda los totales de ese momento; los movimientos son los pagos y devoluciones entre abiertaDesde y cerradaEn.
+model CashClose {
+  id            String     @id @default(cuid())
+  restaurantId  String
+  abiertaDesde  DateTime
+  cerradaEn     DateTime   @default(now())
+  cobrado       Int
+  devuelto      Int
+  neto          Int
+  mp            Int
+  transferencia Int
+  pct           Float
+  comision      Int
+  movimientos   Int
+  cerradaPorId  String?
+  restaurant    Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+
+  @@index([restaurantId, cerradaEn])
 }
 
 // Plata que entra al local: pedido, seña o suscripción. La pasarela real llega con el bloque 8.

@@ -265,3 +265,49 @@ test("producto sin precio: avisa en castellano", async () => {
   assert.ok("error" in r);
   assert.match(r.error, /precio/i);
 });
+
+test("mesas en lote: numeración siguiente y alta de varias con sector", async () => {
+  const { proximasMesas } = await import("../src/lib/mesas");
+  assert.deepEqual(proximasMesas([], 3), ["Mesa 1", "Mesa 2", "Mesa 3"]);
+  assert.deepEqual(proximasMesas(["Mesa 1", "mesa 3", "Barra"], 3), ["Mesa 2", "Mesa 4", "Mesa 5"]);
+
+  const { guardarMesas } = await import("../src/lib/local-service");
+  assert.ok("ok" in (await guardarMesa(actor, local, { name: "Mesa 1", seats: 4 })));
+  const antes = await db.diningTable.count({ where: { restaurantId: local } });
+  assert.ok("error" in (await guardarMesas(actor, local, { mesas: [], sector: "" })));
+  assert.ok("error" in (await guardarMesas(actor, local, { mesas: [{ name: "Mesa 20", seats: 0 }], sector: "" })));
+  assert.ok("error" in (await guardarMesas(actor, local, { mesas: "nada", sector: "" })));
+  // Repetida contra una que ya existe o dentro del mismo lote.
+  assert.ok("error" in (await guardarMesas(actor, local, { mesas: [{ name: "mesa 1", seats: 2 }], sector: "" })));
+  assert.ok("error" in (await guardarMesas(actor, local, { mesas: [{ name: "Mesa 21", seats: 2 }, { name: "Mesa 21", seats: 4 }], sector: "" })));
+  assert.equal(await db.diningTable.count({ where: { restaurantId: local } }), antes);
+
+  const r = await guardarMesas(actor, local, { mesas: [{ name: "Mesa 21", seats: 2 }, { name: "Mesa 22", seats: 6 }], sector: "Afuera" });
+  assert.ok("ok" in r);
+  const nuevas = await db.diningTable.findMany({ where: { restaurantId: local, name: { in: ["Mesa 21", "Mesa 22"] } }, orderBy: { name: "asc" } });
+  assert.deepEqual(nuevas.map((m) => [m.name, m.seats, m.sector]), [["Mesa 21", 2, "Afuera"], ["Mesa 22", 6, "Afuera"]]);
+});
+
+test("mesas: editar nombre, lugares y sector, sin repetir nombre ni tocar otro local", async () => {
+  const { editarMesa } = await import("../src/lib/local-service");
+  await guardarMesa(actor, local, { name: "Mesa 30", seats: 4 });
+  await guardarMesa(actor, local, { name: "Mesa 31", seats: 2 });
+  const m = await db.diningTable.findFirstOrThrow({ where: { restaurantId: local, name: "Mesa 30" } });
+  assert.ok("error" in (await editarMesa(actor, local, m.id, { name: "mesa 31", seats: 4, sector: "" })));
+  assert.ok("error" in (await editarMesa(actor, local, m.id, { name: "Mesa 30", seats: 0, sector: "" })));
+  assert.ok("error" in (await editarMesa(actor, otroLocal, m.id, { name: "Mesa 30", seats: 6, sector: "" })));
+  assert.ok("ok" in (await editarMesa(actor, local, m.id, { name: "Barra 1", seats: 6, sector: "Patio" })));
+  const e = await db.diningTable.findUniqueOrThrow({ where: { id: m.id } });
+  assert.deepEqual([e.name, e.seats, e.sector], ["Barra 1", 6, "Patio"]);
+  // Guardar sin cambiar el nombre no cuenta como repetido.
+  assert.ok("ok" in (await editarMesa(actor, local, m.id, { name: "Barra 1", seats: 8, sector: "" })));
+  assert.equal((await db.diningTable.findUniqueOrThrow({ where: { id: m.id } })).sector, null);
+});
+
+test("tiempo de reserva: sólo valores de la lista", async () => {
+  const { guardarDuracionReserva } = await import("../src/lib/local-service");
+  assert.ok("error" in (await guardarDuracionReserva(actor, local, 45)));
+  assert.ok("error" in (await guardarDuracionReserva(actor, local, NaN)));
+  assert.ok("ok" in (await guardarDuracionReserva(actor, local, 150)));
+  assert.equal((await db.restaurant.findUniqueOrThrow({ where: { id: local } })).reservationMinutes, 150);
+});

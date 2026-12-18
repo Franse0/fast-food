@@ -4,7 +4,9 @@ import { z } from "zod";
 import { db } from "./db";
 import { PASOS_PEDIDO, PASOS_RESERVA, ESTADO_PEDIDO, ESTADO_RESERVA, puedePasar } from "./estados";
 import { devolverPagos } from "./pagos";
+import { problemaConMesa } from "./disponibilidad";
 import { comisionEfectiva } from "./admin-service";
+import { logActivity } from "./activity";
 
 type Err = { error: string };
 const err = (error: string): Err => ({ error });
@@ -61,9 +63,9 @@ export async function moverReserva(
   }
   let tableId = r.tableId;
   if (opts.tableId) {
-    const mesa = await db.diningTable.findFirst({ where: { id: opts.tableId, restaurantId } });
-    if (!mesa) return err("Esa mesa no es de tu local.");
-    tableId = mesa.id;
+    const problema = await problemaConMesa(restaurantId, opts.tableId, r.people, r.date, r.id);
+    if (problema) return err(problema);
+    tableId = opts.tableId;
   }
   const reason = opts.reason?.trim().slice(0, 200) || null;
   if (to === "REJECTED" && !reason) return err("Contale al cliente por qué la rechazás.");
@@ -77,7 +79,10 @@ export async function moverReserva(
 export async function asignarMesa(actorId: string, restaurantId: string, id: string, tableId: string | null) {
   const r = await db.reservation.findFirst({ where: { id, restaurantId } });
   if (!r) return err("Esa reserva no es de tu local.");
-  if (tableId && !(await db.diningTable.findFirst({ where: { id: tableId, restaurantId } }))) return err("Esa mesa no es de tu local.");
+  if (tableId) {
+    const problema = await problemaConMesa(restaurantId, tableId, r.people, r.date, r.id);
+    if (problema) return err(problema);
+  }
   await db.reservation.update({ where: { id }, data: { tableId } });
   await registrarCambio("reservation", id, null, "TABLE", actorId, tableId);
   return { ok: "Mesa asignada." };
@@ -97,7 +102,14 @@ export async function cargarReservaManual(actorId: string, restaurantId: string,
   const p = manualSchema.safeParse(input);
   if (!p.success) return err(p.error.issues[0].message);
   const { tableId, notes, ...d } = p.data;
-  if (tableId && !(await db.diningTable.findFirst({ where: { id: tableId, restaurantId } }))) return err("Esa mesa no es de tu local.");
+  // Sujeta a disponibilidad: en la mesa elegida, o en cualquiera si no eligió (si el local cargó mesas).
+  if (tableId) {
+    const problema = await problemaConMesa(restaurantId, tableId, d.people, d.date);
+    if (problema) return err(problema);
+  } else if (await db.diningTable.count({ where: { restaurantId } })) {
+    const { hayLugar } = await import("./reserva-service");
+    if (!(await hayLugar(restaurantId, d.people, d.date, d.date)).hay) return err("No hay mesa libre para esa cantidad de gente a esa hora.");
+  }
   const r = await db.reservation.create({
     data: { ...d, notes: notes || null, restaurantId, status: "CONFIRMED", deposit: 0, tableId: tableId || null, publicToken: randomBytes(18).toString("base64url") },
   });
@@ -112,26 +124,53 @@ export function rangoDelDia(fecha: Date) {
   return { desde, hasta: new Date(desde.getTime() + 86_400_000) };
 }
 
-export async function cajaDelDia(restaurantId: string, fecha: Date) {
-  const { desde, hasta } = rangoDelDia(fecha);
-  const movimientos = await db.payment.findMany({
-    where: { restaurantId, createdAt: { gte: desde, lt: hasta } },
-    orderBy: { createdAt: "desc" },
-  });
-  const cobrado = movimientos.reduce((a, m) => a + m.amount, 0);
-  const devuelto = movimientos.filter((m) => m.status === "REFUNDED").reduce((a, m) => a + m.amount, 0);
+// Caja por turnos: va desde el último cierre (o el alta del local) hasta ahora, aunque pase la medianoche.
+// Las devoluciones cuentan en la caja en la que se hicieron, no en la del cobro original.
+async function resumenCaja(restaurantId: string, desde: Date, hasta: Date | null) {
+  const rango = { gt: desde, ...(hasta ? { lte: hasta } : {}) };
+  const [cobros, devoluciones, pctLocal] = await Promise.all([
+    db.payment.findMany({ where: { restaurantId, createdAt: rango }, orderBy: { createdAt: "desc" } }),
+    db.payment.findMany({ where: { restaurantId, status: "REFUNDED", refundedAt: rango }, orderBy: { refundedAt: "desc" } }),
+    comisionEfectiva(restaurantId),
+  ]);
+  const suma = (l: { amount: number }[]) => l.reduce((a, m) => a + m.amount, 0);
+  const cobrado = suma(cobros);
+  const devuelto = suma(devoluciones);
   const neto = cobrado - devuelto;
-  const pct = (await comisionEfectiva(restaurantId)) ?? 0;
-  const porMetodo = (m: string) => movimientos.filter((x) => x.method === m && x.status === "APPROVED").reduce((a, x) => a + x.amount, 0);
-  return {
-    desde,
-    movimientos,
-    cobrado,
-    devuelto,
-    neto,
-    pct,
-    comision: Math.round((neto * pct) / 100),
-    mp: porMetodo("MP"),
-    transferencia: porMetodo("TRANSFER"),
-  };
+  const pct = pctLocal ?? 0;
+  const metodo = (m: string) => suma(cobros.filter((x) => x.method === m)) - suma(devoluciones.filter((x) => x.method === m));
+  return { desde, movimientos: cobros, devoluciones, cobrado, devuelto, neto, pct, comision: Math.max(0, Math.round((neto * pct) / 100)), mp: metodo("MP"), transferencia: metodo("TRANSFER") };
+}
+
+async function inicioCajaAbierta(restaurantId: string) {
+  const ultimo = await db.cashClose.findFirst({ where: { restaurantId }, orderBy: { cerradaEn: "desc" } });
+  if (ultimo) return ultimo.cerradaEn;
+  return (await db.restaurant.findUniqueOrThrow({ where: { id: restaurantId }, select: { createdAt: true } })).createdAt;
+}
+
+export async function cajaAbierta(restaurantId: string) {
+  return resumenCaja(restaurantId, await inicioCajaAbierta(restaurantId), null);
+}
+
+export async function cerrarCaja(actorId: string, restaurantId: string) {
+  const ahora = new Date();
+  const c = await resumenCaja(restaurantId, await inicioCajaAbierta(restaurantId), ahora);
+  const cantidad = c.movimientos.length + c.devoluciones.length;
+  if (!cantidad) return err("No hay movimientos para cerrar.");
+  const cierre = await db.cashClose.create({
+    data: {
+      restaurantId, abiertaDesde: c.desde, cerradaEn: ahora, cobrado: c.cobrado, devuelto: c.devuelto, neto: c.neto,
+      mp: c.mp, transferencia: c.transferencia, pct: c.pct, comision: c.comision, movimientos: cantidad, cerradaPorId: actorId,
+    },
+  });
+  await logActivity({ actorId, action: "caja_cerrar", entity: "local", entityId: restaurantId, detail: `$ ${c.neto.toLocaleString("es-AR")}` });
+  return { ok: "Caja cerrada.", id: cierre.id };
+}
+
+// Un cierre anterior: los totales guardados y sus movimientos. Sólo del local que lo pide.
+export async function cajaCerrada(restaurantId: string, id: string) {
+  const cierre = await db.cashClose.findFirst({ where: { id, restaurantId } });
+  if (!cierre) return null;
+  const { movimientos, devoluciones } = await resumenCaja(restaurantId, cierre.abiertaDesde, cierre.cerradaEn);
+  return { cierre, movimientos, devoluciones };
 }

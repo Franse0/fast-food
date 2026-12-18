@@ -6,7 +6,7 @@ import { requireLocal } from "@/lib/session";
 import { ActionForm } from "@/components/action-form";
 import { AutoRefresh } from "@/components/auto-refresh";
 import { Sello } from "@/components/sello";
-import { pesos, hora } from "@/lib/formato";
+import { pesos, hora, isoDia } from "@/lib/formato";
 import { ESTADO_PEDIDO } from "@/lib/estados";
 import { logout } from "@/app/ingresar/actions";
 import { cambiarPedidosAbiertos } from "../actions";
@@ -92,6 +92,12 @@ export default async function PedidosPage({ searchParams }: PageProps<"/local/pe
   const query = typeof q === "string" ? q.trim() : "";
   const pedidos = await buscar(r.id, query);
   const pagos = await db.payment.findMany({ where: { restaurantId: r.id, kind: "ORDER", refId: { in: pedidos.map((o) => o.id) } }, select: { refId: true, method: true } });
+  // La cocina no ve reservas; el resto se entera acá de las que hay para confirmar, de cualquier día.
+  const reservasPendientes = rol === "KITCHEN" ? [] : await db.reservation.findMany({
+    where: { restaurantId: r.id, status: "PENDING", date: { gte: new Date(ahora() - 3 * 3_600_000) } },
+    orderBy: { date: "asc" },
+    select: { date: true },
+  });
   const metodo = (id: string) => pagos.find((p) => p.refId === id)?.method;
   const cuenta = (e: string) => pedidos.filter((o) => o.status === e).length;
   const nuevos = cuenta("PAID");
@@ -105,6 +111,18 @@ export default async function PedidosPage({ searchParams }: PageProps<"/local/pe
         <h1 className="titulo">Pedidos</h1>
         <AutoRefresh nuevos={nuevos} boton className="hidden lg:inline-flex" />
       </header>
+
+      {reservasPendientes.length > 0 && (
+        <Link href={`/local/reservas?dia=${isoDia(reservasPendientes[0].date)}`} className="flex items-center gap-3 rounded-2xl bg-verde px-5 py-4 text-white no-underline">
+          <span className="flex-1 font-display text-lg font-bold">
+            {reservasPendientes.length === 1 ? "Tenés 1 reserva para confirmar" : `Tenés ${reservasPendientes.length} reservas para confirmar`}
+            <span className="block font-sans text-sm font-normal text-white/85 first-letter:uppercase">
+              La próxima: {reservasPendientes[0].date.toLocaleDateString("es-AR", { weekday: "long", day: "numeric", month: "long", timeZone: "America/Argentina/Buenos_Aires" })} a las {hora(reservasPendientes[0].date)}
+            </span>
+          </span>
+          <span className="btn border-white bg-white px-4 text-tinta">Ver reservas</span>
+        </Link>
+      )}
 
       <section aria-label="Recepción de pedidos" className={`flex flex-wrap items-center gap-3 rounded-2xl border-l-8 bg-white px-4 py-3 ${r.ordersOpen ? "border-verde" : "border-rojo"}`}>
         <p className="flex min-w-0 flex-1 items-center gap-2 text-[15px] font-semibold">

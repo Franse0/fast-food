@@ -259,11 +259,55 @@ export async function guardarMesa(actorId: string, restaurantId: string, input: 
   return { ok: "Mesa agregada." } as Ok;
 }
 
+// Alta de varias mesas de una vez, todas del mismo sector. Todo o nada.
+const loteMesasSchema = z.object({
+  mesas: z.array(z.object({ name: mesaSchema.shape.name, seats: mesaSchema.shape.seats }), { error: "No se pudieron leer las mesas. Probá de nuevo." })
+    .min(1, "Elegí cuántas mesas agregar.")
+    .max(40, "Hasta 40 mesas por vez."),
+  sector: opcional(40),
+});
+
+export async function guardarMesas(actorId: string, restaurantId: string, input: Record<string, unknown>) {
+  const p = loteMesasSchema.safeParse(input);
+  if (!p.success) return primerError(p.error);
+  const clave = (n: string) => n.trim().toLowerCase();
+  const nombres = p.data.mesas.map((m) => clave(m.name));
+  if (new Set(nombres).size !== nombres.length) return err("Hay dos mesas con el mismo nombre.");
+  const existentes = await db.diningTable.findMany({ where: { restaurantId }, select: { name: true } });
+  const repetida = existentes.find((m) => nombres.includes(clave(m.name)));
+  if (repetida) return err(`Ya tenés una mesa llamada ${repetida.name}.`);
+  await db.diningTable.createMany({ data: p.data.mesas.map((m) => ({ ...m, sector: p.data.sector, restaurantId })) });
+  await log(actorId, "mesas_agregar", restaurantId, p.data.mesas.map((m) => m.name).join(", "));
+  const n = p.data.mesas.length;
+  return { ok: n === 1 ? `Agregaste ${p.data.mesas[0].name}.` : `Agregaste ${n} mesas.` } as Ok;
+}
+
+export async function editarMesa(actorId: string, restaurantId: string, mesaId: string, input: Record<string, unknown>) {
+  const p = mesaSchema.safeParse(input);
+  if (!p.success) return primerError(p.error);
+  const mesa = await db.diningTable.findFirst({ where: { id: mesaId, restaurantId } });
+  if (!mesa) return err("Esa mesa no es de tu local.");
+  const otras = await db.diningTable.findMany({ where: { restaurantId, id: { not: mesaId } }, select: { name: true } });
+  if (otras.some((m) => m.name.trim().toLowerCase() === p.data.name.trim().toLowerCase())) return err(`Ya tenés una mesa llamada ${p.data.name}.`);
+  await db.diningTable.update({ where: { id: mesaId }, data: { ...p.data, sector: p.data.sector ?? null } });
+  await log(actorId, "mesas_editar", restaurantId, p.data.name);
+  return { ok: "Mesa guardada." } as Ok;
+}
+
 export async function borrarMesa(actorId: string, restaurantId: string, mesaId: string) {
   const r = await db.diningTable.deleteMany({ where: { id: mesaId, restaurantId } });
   if (r.count === 0) return err("Esa mesa no es de tu local.");
   await log(actorId, "mesas_borrar", restaurantId);
   return { ok: "Mesa borrada." } as Ok;
+}
+
+export const DURACIONES_RESERVA = [60, 90, 120, 150, 180, 240];
+
+export async function guardarDuracionReserva(actorId: string, restaurantId: string, minutos: number) {
+  if (!DURACIONES_RESERVA.includes(minutos)) return err("Elegí cuánto dura cada reserva.");
+  await db.restaurant.update({ where: { id: restaurantId }, data: { reservationMinutes: minutos } });
+  await log(actorId, "reserva_duracion", restaurantId, `${minutos} min`);
+  return { ok: "Tiempo de reserva guardado." } as Ok;
 }
 
 export async function guardarSena(actorId: string, restaurantId: string, input: { mode: string; amount?: number | null }) {

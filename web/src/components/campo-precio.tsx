@@ -7,7 +7,7 @@ const conPuntos = (digitos: string) => (digitos ? Number(digitos).toLocaleString
 const soloDigitos = (texto: string) => texto.replace(/\D/g, "").replace(/^0+/, "").slice(0, 8);
 
 // Criterios que vienen listos; con el + se suman otros (Sabor, Masa, Cocción…).
-const SUGERIDOS: Record<string, string[]> = { Tamaño: ["Chica", "Mediana", "Grande"], Unidades: ["Unidad", "x6", "x12"] };
+const SUGERIDOS: Record<string, string[]> = { Tamaño: ["Chica", "Mediana", "Grande"], Unidades: ["x1", "x6", "x12"] };
 const MAX_EJES = 2;
 
 const chip = "rounded-full border-2 px-2.5 py-1 text-[13px] font-semibold";

@@ -116,12 +116,22 @@ export async function moverEnCarta(f: FormData) {
   await conLocal((a, r) => L.moverEnCarta(a, r, tipo, s(f, "id"), dir));
 }
 
-export async function agregarMesa(_: FormResult, f: FormData): Promise<FormResult> {
-  return conLocal((a, r) => L.guardarMesa(a, r, { name: s(f, "name"), seats: n(f, "seats"), sector: s(f, "sector") }));
+export async function agregarMesas(_: FormResult, f: FormData): Promise<FormResult> {
+  return conLocal((a, r) => L.guardarMesas(a, r, { mesas: leerJson(s(f, "mesas")), sector: s(f, "sector") }));
+}
+
+export async function editarMesa(_: FormResult, f: FormData): Promise<FormResult> {
+  const r = await conLocal((a, rid) => L.editarMesa(a, rid, s(f, "id"), { name: s(f, "name"), seats: n(f, "seats"), sector: s(f, "sector") }));
+  if ("error" in r) return r;
+  redirect("/local/mesas");
 }
 
 export async function borrarMesa(f: FormData) {
   await conLocal((a, r) => L.borrarMesa(a, r, s(f, "id")));
+}
+
+export async function guardarDuracionReserva(_: FormResult, f: FormData): Promise<FormResult> {
+  return conLocal((a, r) => L.guardarDuracionReserva(a, r, Number(s(f, "minutos"))));
 }
 
 export async function guardarSena(_: FormResult, f: FormData): Promise<FormResult> {
