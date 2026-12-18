@@ -4,7 +4,7 @@ import Link from "next/link";
 import { db } from "@/lib/db";
 import { requireLocal } from "@/lib/session";
 import { ActionForm } from "@/components/action-form";
-import { AutoRefresh } from "@/components/auto-refresh";
+import { BotonSonido } from "@/components/auto-refresh";
 import { Sello } from "@/components/sello";
 import { pesos, hora, isoDia } from "@/lib/formato";
 import { ESTADO_PEDIDO } from "@/lib/estados";
@@ -109,7 +109,7 @@ export default async function PedidosPage({ searchParams }: PageProps<"/local/pe
     <>
       <header className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="titulo">Pedidos</h1>
-        <AutoRefresh nuevos={nuevos} boton className="hidden lg:inline-flex" />
+        <BotonSonido />
       </header>
 
       {reservasPendientes.length > 0 && (

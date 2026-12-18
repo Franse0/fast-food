@@ -6,7 +6,6 @@ import { requireLocal } from "@/lib/session";
 import { ESTADO_RESERVA } from "@/lib/estados";
 import { rangoDelDia } from "@/lib/dia-service";
 import { ActionForm } from "@/components/action-form";
-import { AutoRefresh } from "@/components/auto-refresh";
 import { Sello } from "@/components/sello";
 import { pesos, hora, diaLargo, isoDia } from "@/lib/formato";
 import { cargarReserva, moverReserva } from "../dia-actions";
@@ -132,7 +131,6 @@ export default async function ReservasPage({ searchParams }: PageProps<"/local/r
         <p className="text-sm text-gris lg:hidden">{activas.length} reservas, {personas} personas{mesas.length ? `, ${ocupadas.size} de ${mesas.length} mesas asignadas` : ""}.</p>
       </header>
 
-      <AutoRefresh nuevos={pendientes.length} />
       {(() => {
         const otrosDias = pendientes.filter((x) => isoDia(x.date) !== diaIso);
         if (!otrosDias.length) return null;

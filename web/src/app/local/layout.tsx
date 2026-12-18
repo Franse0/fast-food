@@ -2,6 +2,7 @@ import { db } from "@/lib/db";
 import { requireLocal } from "@/lib/session";
 import { LocalNav, LocalSidebar, type Tab } from "@/components/local-nav";
 import { logout } from "@/app/ingresar/actions";
+import { AvisosLocal } from "@/components/auto-refresh";
 
 // Reservas para confirmar: las que todavía no pasaron (con 3 h de margen por las que llegan tarde).
 function haceTresHoras() {
@@ -34,6 +35,7 @@ export default async function LocalLayout({ children }: LayoutProps<"/local">) {
       />
       <main className="mx-auto flex w-full max-w-xl min-w-0 flex-1 flex-col gap-5 px-4 pt-5 pb-28 lg:mx-0 lg:max-w-[88rem] lg:px-10 lg:pt-8 lg:pb-10">{children}</main>
       <LocalNav tabs={tabs} />
+      <AvisosLocal pedidos={nuevos} reservas={porConfirmar} />
     </div>
   );
 }

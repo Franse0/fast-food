@@ -6,6 +6,7 @@ import { AutoRefresh } from "@/components/auto-refresh";
 import { pesos, hora, diaLargo } from "@/lib/formato";
 import { cancelarReserva, reintentarPago } from "@/app/pedir-actions";
 import { CANCELA_SIN_CARGO_H } from "@/lib/reserva-service";
+import { linkComoLlegar } from "@/lib/mapa";
 
 const TEXTO: Record<string, [string, string]> = {
   DEPOSIT_PENDING: ["Falta la seña", "La reserva le llega al local cuando se paga la seña."],
@@ -58,7 +59,7 @@ export default async function ReservaCliente({ params }: PageProps<"/r/[token]">
         </form>
       )}
       {r.restaurant.address && (
-        <a className="btn-claro" target="_blank" rel="noreferrer" href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(r.restaurant.address)}`}>Cómo llegar: {r.restaurant.address}</a>
+        <a className="btn-claro" target="_blank" rel="noreferrer" href={linkComoLlegar(r.restaurant.address, r.restaurant.mapsUrl) ?? undefined}>Cómo llegar: {r.restaurant.address}</a>
       )}
       {cancelable && (
         <details className="rounded-2xl border-2 border-rojo bg-white px-4">

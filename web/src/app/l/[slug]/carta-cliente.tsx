@@ -17,6 +17,15 @@ export function CartaCliente({ slug, cats, puedePedir, motivo, local }: { slug: 
   const [filtro, setFiltro] = useState<string[]>([]);
   // "Ver pedido" abre el pedido como desplegable desde abajo, sin cambiar de página.
   const [verPedido, setVerPedido] = useState(false);
+  // Al cerrar, primero corre la animación de bajada y después se saca de la pantalla.
+  const [cerrando, setCerrando] = useState(false);
+  const cerrarPedido = () => {
+    setCerrando(true);
+    setTimeout(() => {
+      setVerPedido(false);
+      setCerrando(false);
+    }, 220);
+  };
   const alternarCat = (id: string) => setFiltro((f) => (f.includes(id) ? f.filter((x) => x !== id) : [...f, id]));
   const visibles = filtro.length ? cats.filter((x) => filtro.includes(x.id)) : cats;
   const llevaDe = (productId: string) => c.items.filter((i) => i.productId === productId).reduce((a, i) => a + i.qty, 0);
@@ -117,16 +126,19 @@ export function CartaCliente({ slug, cats, puedePedir, motivo, local }: { slug: 
         </div>
       )}
       {verPedido && c.cantidad > 0 && (
-        <div className="fixed inset-0 z-30 flex flex-col justify-end">
-          <button type="button" aria-label="Cerrar el pedido" onClick={() => setVerPedido(false)} className="absolute inset-0 cursor-default bg-tinta/40" />
+        <div className="fixed inset-0 z-30 flex flex-col justify-end" onKeyDown={(e) => e.key === "Escape" && cerrarPedido()}>
+          <button type="button" aria-label="Cerrar el pedido" onClick={cerrarPedido} className={`absolute inset-0 cursor-default bg-tinta/40 ${cerrando ? "velo-cierra" : "velo-abre"}`} />
           <section role="dialog" aria-modal="true" aria-labelledby="titulo-pedido"
-            className="relative mx-auto flex max-h-[88vh] w-full max-w-[38rem] flex-col overflow-y-auto rounded-t-3xl bg-fondo px-4 pt-4 shadow-[0_-8px_30px_rgba(30,27,46,.25)]">
-            <div className="flex items-center justify-between gap-3 pb-3">
-              <h2 id="titulo-pedido" className="font-display text-2xl font-extrabold tracking-[-0.02em]">Tu pedido</h2>
-              <button type="button" onClick={() => setVerPedido(false)} className="flex min-h-11 cursor-pointer items-center gap-1 text-sm font-semibold text-gris">
-                Seguir eligiendo
-                <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="m4 6 4 4 4-4" /></svg>
-              </button>
+            className={`relative mx-auto flex max-h-[88vh] w-full max-w-[38rem] flex-col overflow-y-auto rounded-t-3xl bg-fondo px-4 shadow-[0_-8px_30px_rgba(30,27,46,.25)] ${cerrando ? "hoja-cierra" : "hoja-abre"}`}>
+            <div className="sticky top-0 z-10 -mx-4 flex flex-col gap-2 bg-fondo px-4 pt-2.5 pb-3">
+              <button type="button" onClick={cerrarPedido} aria-label="Plegar el pedido" className="mx-auto h-1.5 w-12 cursor-pointer rounded-full bg-linea" />
+              <div className="flex items-center justify-between gap-3">
+                <h2 id="titulo-pedido" className="font-display text-2xl font-extrabold tracking-[-0.02em]">Tu pedido</h2>
+                <button type="button" onClick={cerrarPedido} autoFocus className="btn min-h-10 cursor-pointer gap-1.5 border-mostaza bg-mostaza px-3.5 text-sm text-tinta hover:border-tinta hover:bg-tinta hover:text-white">
+                  <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="m4 6 4 4 4-4" /></svg>
+                  Seguir eligiendo
+                </button>
+              </div>
             </div>
             <PedidoForm enLinea slug={slug} local={local.name} minutos={local.minutos} direccion={local.direccion} />
           </section>
