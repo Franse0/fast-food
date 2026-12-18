@@ -56,14 +56,18 @@ export default async function MiLocalPage() {
       </header>
 
       {r.status === "PUBLISHED" ? (
-        <section className="flex items-center justify-between gap-3 rounded-[18px] bg-tinta p-[18px] text-white">
-          <span className="flex flex-col gap-1">
-            <strong className="font-display text-lg font-bold">{r.ordersOpen ? "Recibiendo pedidos" : "Pedidos en pausa"}</strong>
-            <span className="text-[13px] text-[#D6D4E0]">{r.ordersOpen ? "Pausalos si la cocina se satura." : "Los clientes ven el local pero no pueden pedir."}</span>
+        <section aria-label="Pedidos" className={`flex flex-wrap items-center justify-between gap-3 rounded-[18px] border-l-8 bg-white p-[18px] ${r.ordersOpen ? "border-verde" : "border-rojo"}`}>
+          <span className="flex min-w-0 flex-1 flex-col gap-1">
+            <span className="text-xs font-semibold tracking-[.06em] text-gris uppercase">Estado ahora</span>
+            <strong className="flex items-center gap-2 font-display text-lg font-bold">
+              <span aria-hidden="true" className={`size-2.5 rounded-full ${r.ordersOpen ? "bg-verde" : "bg-rojo"}`} />
+              {r.ordersOpen ? "Recibiendo pedidos" : "Pedidos en pausa"}
+            </strong>
+            <span className="text-[13px] text-gris">{r.ordersOpen ? "Si la cocina se satura, pausalos. Los clientes siguen viendo el local." : "Los clientes ven el local pero no pueden pedir hasta que los reanudes."}</span>
           </span>
           <form action={cambiarPedidosAbiertos}>
             <input type="hidden" name="abiertos" value={String(!r.ordersOpen)} />
-            <button className={`btn-claro px-3.5 ${r.ordersOpen ? "" : "border-mostaza bg-mostaza"}`}>{r.ordersOpen ? "Pausar" : "Abrir"}</button>
+            <button className={r.ordersOpen ? "btn-claro px-3.5" : "btn px-3.5"}>{r.ordersOpen ? "Pausar pedidos" : "Reanudar pedidos"}</button>
           </form>
         </section>
       ) : (
@@ -82,12 +86,12 @@ export default async function MiLocalPage() {
         </section>
       )}
 
-      <ul className="flex flex-col gap-2">
+      <ul className="flex flex-col gap-2 lg:grid lg:grid-cols-2 lg:gap-3">
         {pasos.map((p) => <Paso key={p.key} href={p.href} label={p.label} sub={p.sub} ok={p.ok} />)}
       </ul>
 
       <h2 className="subtitulo mt-1">Opcional</h2>
-      <ul className="flex flex-col gap-2">
+      <ul className="flex flex-col gap-2 lg:grid lg:grid-cols-3 lg:gap-3">
         <Paso href="/local/mesas" label="Mesas y seña" ok={mesas > 0 ? true : null}
           sub={mesas ? `${mesas} mesas${r.depositMode === "NONE" ? ", sin seña" : `, seña ${pesos(r.depositAmount ?? 0)}${r.depositMode === "PER_PERSON" ? " por persona" : ""}`}` : "Para tomar reservas"} />
         <Paso href="/local/club" label="Club de socios" ok={r.clubEnabled ? true : null}
@@ -101,7 +105,7 @@ export default async function MiLocalPage() {
         </ActionForm>
       )}
 
-      <div className="mt-2 flex items-center gap-3 rounded-[18px] bg-white px-[18px] py-4">
+      <div className="mt-2 flex items-center gap-3 rounded-[18px] bg-white px-[18px] py-4 lg:hidden">
         <span className="flex min-w-0 flex-1 flex-col">
           <strong className="font-semibold">{user.name}</strong>
           <span className="truncate text-[13px] text-gris">{user.email}</span>

@@ -5,6 +5,8 @@ import { ESTADO_RESERVA } from "@/lib/estados";
 import { AutoRefresh } from "@/components/auto-refresh";
 import { pesos, hora, diaLargo } from "@/lib/formato";
 import { cancelarReserva, reintentarPago } from "@/app/pedir-actions";
+import { CANCELA_SIN_CARGO_H } from "@/lib/reserva-service";
+import { linkComoLlegar } from "@/lib/mapa";
 
 const TEXTO: Record<string, [string, string]> = {
   DEPOSIT_PENDING: ["Falta la seña", "La reserva le llega al local cuando se paga la seña."],
@@ -15,6 +17,10 @@ const TEXTO: Record<string, [string, string]> = {
   REJECTED: ["El local no puede", "Si pagaste seña, te la devolvemos."],
   CANCELLED: ["Reserva cancelada", ""],
 };
+
+function ahora() {
+  return new Date();
+}
 
 export default async function ReservaCliente({ params }: PageProps<"/r/[token]">) {
   const { token } = await params;
@@ -53,14 +59,20 @@ export default async function ReservaCliente({ params }: PageProps<"/r/[token]">
         </form>
       )}
       {r.restaurant.address && (
-        <a className="btn-claro" target="_blank" rel="noreferrer" href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(r.restaurant.address)}`}>Cómo llegar: {r.restaurant.address}</a>
+        <a className="btn-claro" target="_blank" rel="noreferrer" href={linkComoLlegar(r.restaurant.address, r.restaurant.mapsUrl) ?? undefined}>Cómo llegar: {r.restaurant.address}</a>
       )}
       {cancelable && (
         <details className="rounded-2xl border-2 border-rojo bg-white px-4">
           <summary className="flex min-h-12 cursor-pointer items-center font-semibold text-rojo">Cancelar la reserva…</summary>
           <form action={cancelarReserva} className="flex flex-col gap-3 pb-4">
             <input type="hidden" name="token" value={token} />
-            {pagada && pagada.status === "APPROVED" && <p className="text-sm">Si cancelás, la seña de {pesos(r.deposit)} queda para el local.</p>}
+            {pagada && pagada.status === "APPROVED" && (
+              <p className="text-sm">
+                {r.date.getTime() - ahora().getTime() >= CANCELA_SIN_CARGO_H * 3_600_000
+                  ? `Faltan más de ${CANCELA_SIN_CARGO_H} h: si cancelás ahora, te devolvemos la seña de ${pesos(r.deposit)}.`
+                  : `Faltan menos de ${CANCELA_SIN_CARGO_H} h: si cancelás, la seña de ${pesos(r.deposit)} queda para el local.`}
+              </p>
+            )}
             <button className="btn-peligro">Sí, cancelar</button>
           </form>
         </details>

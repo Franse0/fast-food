@@ -49,6 +49,8 @@ model Restaurant {
   status         String   @default("DRAFT") // DRAFT | PUBLISHED | PAUSED
   pauseReason    String?
   address        String?
+  // Link de Google Maps que pegó el dueño; si falta, se arma con la dirección (lib/mapa.ts).
+  mapsUrl        String?
   phone          String?
   description    String?
   // Comisión propia del local en %. Si es null, se usa la comisión general de la plataforma.
@@ -62,6 +64,8 @@ model Restaurant {
   // Seña de las reservas: NONE | PER_PERSON | FIXED, monto en pesos.
   depositMode    String   @default("NONE")
   depositAmount  Int?
+  // Cuánto ocupa una mesa cada reserva, en minutos.
+  reservationMinutes Int @default(120)
   clubEnabled    Boolean  @default(false)
   clubPrice      Int?
   // Cobro: MP | TRANSFER. La conexión de Mercado Pago llega con el bloque 8.
@@ -90,6 +94,7 @@ model Restaurant {
   orders       Order[]
   reservations Reservation[]
   payments     Payment[]
+  cashCloses   CashClose[]
   memberships  Membership[]
   settlements  CommissionSettlement[]
 
@@ -128,7 +133,11 @@ model Product {
   price        Int // en pesos
   inStock      Boolean    @default(true)
   hidden       Boolean    @default(false)
+  // Se ve en la carta con su precio pero no se puede pedir (para mostrar una oferta, por ejemplo).
+  soloLectura  Boolean    @default(false)
   tags         String? // separadas por coma: veggie, sin TACC, picante
+  // Variantes por tamaño y/o unidades con su precio, en JSON (lib/variantes.ts). Null = precio único.
+  variants     String?
   position     Int        @default(0)
   createdAt    DateTime   @default(now())
   restaurant   Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
@@ -237,6 +246,8 @@ model Reservation {
   notes         String?
   status        String       @default("PENDING")
   tableId       String?
+  // Sector que eligió el cliente (Adentro, Patio…). Vacío: le da igual.
+  sector        String?
   deposit       Int          @default(0)
   rejectReason  String?
   createdAt     DateTime     @default(now())
@@ -259,6 +270,27 @@ model StatusChange {
   createdAt DateTime @default(now())
 
   @@index([entity, entityId])
+}
+
+// Cierre de caja: el local cierra a mano cuando termina el turno (puede pasar la medianoche).
+// Guarda los totales de ese momento; los movimientos son los pagos y devoluciones entre abiertaDesde y cerradaEn.
+model CashClose {
+  id            String     @id @default(cuid())
+  restaurantId  String
+  abiertaDesde  DateTime
+  cerradaEn     DateTime   @default(now())
+  cobrado       Int
+  devuelto      Int
+  neto          Int
+  mp            Int
+  transferencia Int
+  pct           Float
+  comision      Int
+  movimientos   Int
+  cerradaPorId  String?
+  restaurant    Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+
+  @@index([restaurantId, cerradaEn])
 }
 
 // Plata que entra al local: pedido, seña o suscripción. La pasarela real llega con el bloque 8.

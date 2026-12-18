@@ -6,6 +6,7 @@ import { AutoRefresh } from "@/components/auto-refresh";
 import { RecordarPedido } from "@/components/recordar-pedido";
 import { pesos, hora } from "@/lib/formato";
 import { reintentarPago } from "@/app/pedir-actions";
+import { linkComoLlegar } from "@/lib/mapa";
 
 const PASOS = [
   { estado: "PAID", label: "Pagado" },
@@ -39,9 +40,9 @@ export default async function Seguimiento({ params }: PageProps<"/p/[token]">) {
     <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-4 px-4 pt-3 pb-10">
       {vivo && <AutoRefresh nuevos={0} cada={10} />}
       <RecordarPedido token={token} number={o.number} local={o.restaurant.name} />
-      <Link href="/" className="-ml-1 inline-flex min-h-11 w-fit items-center gap-1 font-semibold no-underline">
+      <Link href={`/l/${o.restaurant.slug}`} className="-ml-1 inline-flex min-h-11 w-fit items-center gap-1 font-semibold no-underline">
         <svg width="20" height="20" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M10 3 5 8l5 5" /></svg>
-        Locales
+        {o.restaurant.name}
       </Link>
       <section className="ticket flex flex-col gap-4 px-[18px] pt-[18px] pb-10" aria-live="polite">
         <div className="flex items-start justify-between gap-3">
@@ -95,7 +96,7 @@ export default async function Seguimiento({ params }: PageProps<"/p/[token]">) {
         </ul>
       </details>
       {o.restaurant.address && (
-        <a className="btn-claro" target="_blank" rel="noreferrer" href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(o.restaurant.address)}`}>Cómo llegar: {o.restaurant.address}</a>
+        <a className="btn-claro" target="_blank" rel="noreferrer" href={linkComoLlegar(o.restaurant.address, o.restaurant.mapsUrl) ?? undefined}>Cómo llegar: {o.restaurant.address}</a>
       )}
     </main>
   );

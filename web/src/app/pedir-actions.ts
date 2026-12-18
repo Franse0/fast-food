@@ -20,7 +20,12 @@ export async function pedir(_: PedirState, f: FormData): Promise<PedirState> {
     name: String(f.get("name") ?? ""),
     phone: String(f.get("phone") ?? ""),
     notes: String(f.get("notes") ?? ""),
-    items: Array.isArray(items) ? items.map((i) => ({ productId: String(i?.productId ?? ""), qty: Number(i?.qty), notes: i?.notes ? String(i.notes) : undefined })) : [],
+    items: Array.isArray(items) ? items.map((i) => ({
+          productId: String(i?.productId ?? ""),
+          variante: Array.isArray(i?.variante) ? i.variante.map(String) : undefined,
+          qty: Number(i?.qty),
+          notes: i?.notes ? String(i.notes) : undefined,
+        })) : [],
   });
   if ("error" in r) return r;
   const url = await urlDePago(r.order.publicToken);
@@ -70,6 +75,7 @@ export async function reservar(_: ReservarState, f: FormData): Promise<ReservarS
     phone: String(f.get("phone") ?? ""),
     people: Number(f.get("people")),
     notes: String(f.get("notes") ?? ""),
+    sector: String(f.get("sector") ?? "") || undefined,
     date: /^\d{4}-\d{2}-\d{2}$/.test(dia) && /^\d{2}:\d{2}$/.test(hora) ? `${dia}T${hora}:00-03:00` : "",
   });
   if ("error" in r) {

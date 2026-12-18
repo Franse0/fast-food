@@ -12,6 +12,13 @@ const n = (f: FormData, k: string) => {
   const v = s(f, k).trim().replace(/\./g, "").replace(",", ".");
   return v === "" ? null : Number(v);
 };
+const leerJson = (t: string) => {
+  try {
+    return t ? JSON.parse(t) : null;
+  } catch {
+    return "mal";
+  }
+};
 const refrescar = () => revalidatePath("/local", "layout");
 
 async function conLocal<T>(fn: (actorId: string, restaurantId: string) => Promise<T>) {
@@ -35,6 +42,7 @@ export async function guardarDatos(_: FormResult, f: FormData): Promise<FormResu
     L.guardarDatos(a, r, {
       name: s(f, "name"),
       address: s(f, "address"),
+      mapsUrl: s(f, "mapsUrl"),
       phone: s(f, "phone"),
       description: s(f, "description"),
       cuisine: s(f, "cuisine"),
@@ -51,6 +59,16 @@ export async function cambiarPedidosAbiertos(f: FormData) {
   await conLocal((a, r) => L.cambiarPedidosAbiertos(a, r, s(f, "abiertos") === "true"));
 }
 
+export async function sumarOfertas(_: FormResult, f: FormData): Promise<FormResult> {
+  return conLocal(async (a, rid) => {
+    const quitar = await L.quitarCategorias(a, rid, f.getAll("quitar").map(String));
+    const sumar = await L.sumarCategorias(a, rid, f.getAll("oferta").map(String));
+    if ("error" in quitar) return quitar;
+    const msgs = [quitar.ok, sumar.ok].filter((m) => !/^(No había|Ya estaba)/.test(m));
+    return { ok: msgs.join(" ") || "No había cambios." };
+  });
+}
+
 export async function crearCategoria(_: FormResult, f: FormData): Promise<FormResult> {
   return conLocal((a, r) => L.crearCategoria(a, r, s(f, "name")));
 }
@@ -65,9 +83,13 @@ export async function guardarProducto(_: FormResult, f: FormData): Promise<FormR
       price: n(f, "price"),
       tags: s(f, "tags"),
       hidden: f.get("hidden") === "on",
+      variantes: leerJson(s(f, "variantes")),
     }),
   );
   if ("error" in r) return r;
+  // El alta rápida desde la carta se queda abierta para seguir cargando: el formulario se vacía y el producto
+  // aparece en la lista de arriba.
+  if (s(f, "seguir") === "1") return { ok: `Agregaste ${s(f, "name").trim()}.` };
   redirect("/local/carta");
 }
 
@@ -80,16 +102,36 @@ export async function cambiarStock(f: FormData) {
   await conLocal((a, r) => L.cambiarStock(a, r, s(f, "id"), s(f, "inStock") === "true"));
 }
 
+export async function cambiarSoloLectura(f: FormData) {
+  await conLocal((a, r) => L.cambiarSoloLectura(a, r, s(f, "id"), s(f, "soloLectura") === "true"));
+}
+
 export async function subirPrecios(_: FormResult, f: FormData): Promise<FormResult> {
   return conLocal((a, r) => L.subirPrecios(a, r, n(f, "pct") ?? NaN));
 }
 
-export async function agregarMesa(_: FormResult, f: FormData): Promise<FormResult> {
-  return conLocal((a, r) => L.guardarMesa(a, r, { name: s(f, "name"), seats: n(f, "seats"), sector: s(f, "sector") }));
+export async function moverEnCarta(f: FormData) {
+  const tipo = s(f, "tipo") === "categoria" ? "categoria" : "producto";
+  const dir = s(f, "dir") === "arriba" ? "arriba" : "abajo";
+  await conLocal((a, r) => L.moverEnCarta(a, r, tipo, s(f, "id"), dir));
+}
+
+export async function agregarMesas(_: FormResult, f: FormData): Promise<FormResult> {
+  return conLocal((a, r) => L.guardarMesas(a, r, { mesas: leerJson(s(f, "mesas")), sector: s(f, "sector") }));
+}
+
+export async function editarMesa(_: FormResult, f: FormData): Promise<FormResult> {
+  const r = await conLocal((a, rid) => L.editarMesa(a, rid, s(f, "id"), { name: s(f, "name"), seats: n(f, "seats"), sector: s(f, "sector") }));
+  if ("error" in r) return r;
+  redirect("/local/mesas");
 }
 
 export async function borrarMesa(f: FormData) {
   await conLocal((a, r) => L.borrarMesa(a, r, s(f, "id")));
+}
+
+export async function guardarDuracionReserva(_: FormResult, f: FormData): Promise<FormResult> {
+  return conLocal((a, r) => L.guardarDuracionReserva(a, r, Number(s(f, "minutos"))));
 }
 
 export async function guardarSena(_: FormResult, f: FormData): Promise<FormResult> {

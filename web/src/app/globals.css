@@ -72,3 +72,16 @@ body {
     @apply border-t-2 border-dashed border-linea;
   }
 }
+
+/* Desplegable del pedido: sube desde abajo al abrir y baja al cerrar. */
+@keyframes hoja-sube { from { transform: translateY(100%); } to { transform: translateY(0); } }
+@keyframes hoja-baja { from { transform: translateY(0); } to { transform: translateY(100%); } }
+@keyframes velo-entra { from { opacity: 0; } to { opacity: 1; } }
+@keyframes velo-sale { from { opacity: 1; } to { opacity: 0; } }
+.hoja-abre { animation: hoja-sube 280ms cubic-bezier(.2, .8, .2, 1) both; }
+.hoja-cierra { animation: hoja-baja 220ms ease-in both; }
+.velo-abre { animation: velo-entra 280ms ease-out both; }
+.velo-cierra { animation: velo-sale 220ms ease-in both; }
+@media (prefers-reduced-motion: reduce) {
+  .hoja-abre, .hoja-cierra, .velo-abre, .velo-cierra { animation-duration: 1ms; }
+}
