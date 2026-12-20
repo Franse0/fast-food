@@ -5,6 +5,7 @@ import { db } from "./db";
 import { hashPassword, temporaryPassword } from "./passwords";
 import { logActivity } from "./activity";
 import { slugify } from "./labels";
+import { coordenadasDe } from "./geocodificar";
 import { DEFAULT_COMMISSION_KEY, getDefaultCommission } from "./settings";
 
 type Err = { error: string };
@@ -73,6 +74,8 @@ export async function crearLocal(actorId: string, input: Record<string, unknown>
       name: d.name,
       slug: await uniqueSlug(d.name),
       address: d.address,
+      // Si Nominatim no encuentra la dirección, el local queda sin coordenadas y el alta sigue igual.
+      ...(await coordenadasDe(d.address)),
       phone: d.phone,
       internalNotes: d.internalNotes,
       ownerId: owner.id,
@@ -100,7 +103,12 @@ export async function editarLocal(actorId: string, id: string, input: Record<str
   if (!current) return { error: "No existe ese local." } as Err;
   await db.restaurant.update({
     where: { id },
-    data: { ...data, slug: data.name !== current.name ? await uniqueSlug(data.name, id) : current.slug },
+    data: {
+      ...data,
+      slug: data.name !== current.name ? await uniqueSlug(data.name, id) : current.slug,
+      // Solo se vuelve a buscar en el mapa si cambió la dirección.
+      ...(data.address !== current.address ? await coordenadasDe(data.address) : {}),
+    },
   });
   await logActivity({ actorId, action: "editar_local", entity: "local", entityId: id, detail: data.name });
   return { ok: "Cambios guardados." } as Ok;

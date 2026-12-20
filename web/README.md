@@ -46,6 +46,7 @@ Pruebas: `npm test` (usan su propia base, `prisma/test.db`). Antes de juntar en 
 - Cocina ve solo pedidos; caja ve pedidos, reservas y caja.
 
 - `/`: el cliente ve los locales publicados (buscar, abiertos ahora) y sus pedidos del día.
+- `/mapa`: mapa (Leaflet + OpenStreetMap) con los locales publicados que tienen coordenadas; cada marcador lleva el nombre y el link al local. Las coordenadas se buscan en Nominatim del lado del servidor al dar de alta el local o al cambiarle la dirección (`src/lib/geocodificar.ts`, como mucho 1 pedido por segundo); si no la encuentra, el local queda sin coordenadas y no aparece en el mapa.
 - `/l/<local>`: carta con carrito de un solo local; `/l/<local>/pedido`: nombre y teléfono, sin cuenta, y pago.
 - `/p/<token>`: seguimiento del pedido en vivo, con el número para retirar y reintento si el pago falla.
 - `/l/<local>/reservar`: día, hora y personas; si no hay mesa sugiere otros horarios; seña si el local la pide. `/r/<token>`: estado de la reserva y cancelar (si cancela el cliente, la seña queda para el local).

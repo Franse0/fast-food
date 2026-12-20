@@ -6,6 +6,7 @@ import { hashPassword, temporaryPassword } from "./passwords";
 import { logActivity } from "./activity";
 import { precioConAumento } from "./precios";
 import { esLinkMaps } from "./mapa";
+import { coordenadasDe } from "./geocodificar";
 import { mismaCategoria } from "./ofertas";
 import { leerVariantes, precioDeVenta, variantesSchema, type Variantes } from "./variantes";
 
@@ -54,7 +55,10 @@ const datosSchema = z.object({
 export async function guardarDatos(actorId: string, restaurantId: string, input: Record<string, unknown>) {
   const p = datosSchema.safeParse(input);
   if (!p.success) return primerError(p.error);
-  await db.restaurant.update({ where: { id: restaurantId }, data: p.data });
+  const antes = await db.restaurant.findUnique({ where: { id: restaurantId }, select: { address: true } });
+  // Solo se vuelve a buscar en el mapa si cambió la dirección.
+  const coords = antes && antes.address !== p.data.address ? await coordenadasDe(p.data.address) : {};
+  await db.restaurant.update({ where: { id: restaurantId }, data: { ...p.data, ...coords } });
   await log(actorId, "local_datos", restaurantId);
   return { ok: "Datos guardados." } as Ok;
 }
