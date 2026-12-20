@@ -51,6 +51,10 @@ model Restaurant {
   address        String?
   // Link de Google Maps que pegó el dueño; si falta, se arma con la dirección (lib/mapa.ts).
   mapsUrl        String?
+  // Coordenadas de la dirección, sacadas de Nominatim (lib/geocodificar.ts) al dar de alta el local
+  // o al cambiarle la dirección. Null si no se encontró: el local no aparece en /mapa.
+  latitude       Float?
+  longitude      Float?
   phone          String?
   description    String?
   // Comisión propia del local en %. Si es null, se usa la comisión general de la plataforma.

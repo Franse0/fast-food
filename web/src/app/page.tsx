@@ -50,6 +50,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
         <nav aria-label="Filtros" className="flex gap-1.5">
           <Link href={query ? `/?q=${encodeURIComponent(query)}` : "/"} className="chip no-underline" aria-current={!soloAbiertos ? "page" : undefined}>Todos</Link>
           <Link href={`/?abiertos=1${query ? `&q=${encodeURIComponent(query)}` : ""}`} className="chip no-underline" aria-current={soloAbiertos ? "page" : undefined}>Abiertos ahora</Link>
+          <Link href="/mapa" className="chip ml-auto no-underline">Ver mapa</Link>
         </nav>
         <MisPedidos />
         <ul className="flex flex-col gap-3">
